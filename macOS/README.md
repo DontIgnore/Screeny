@@ -37,7 +37,7 @@ first port attempt.
 | Ctrl+C / Ctrl+S / Ctrl+T / Ctrl+Z / Ctrl+Y | ⌘C / ⌘S / ⌘T / ⌘Z / ⇧⌘Z (⌘Y works too) |
 | Alt (no snapping while dragging) | ⌥ Option |
 | Tray icon: click captures, right click opens the menu | Menu bar icon: click captures, right click (or ⌃/⌥ click) opens the menu |
-| Windows OCR + optional PaddleOCR module | Apple Vision text recognition, built in (no module to download) |
+| Windows OCR + optional PaddleOCR module | Apple Vision by default, or Tesseract in Settings → OCR engine. Choosing Tesseract downloads any missing English and Russian models (8 MB total). Both engines work offline after setup. |
 | Conflicts wizard (Lightshot, ShareX…) | Setup window: Screen Recording permission, shortcuts, features, updates, open at login |
 | Velopack self-update | Same flow: the update check finds a `*mac*.zip` asset on GitHub Releases, downloads it, checks it's signed by the same developer, swaps the app and restarts (without such an asset it opens the release page). `./pack.sh` builds that zip. |
 

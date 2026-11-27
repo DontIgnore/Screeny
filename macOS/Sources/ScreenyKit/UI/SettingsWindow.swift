@@ -276,12 +276,17 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     private let scroll = FormScrollView()
     private var editor: ShortcutListEditor
     private var observer: NSObjectProtocol?
+    private let models: TesseractModels
+    private var modelTask: Task<Void, Never>?
+    private var modelError = false
+    private var engineRow: NSView?, enginePopup: NSPopUpButton?, engineNote: NSTextField?
     // Shown or hidden by the feature boxes (SettingsWindow.ShowFeatureFields).
     private var historySection: NSView?, enterCopiesRow: NSView?, excludePinsRow: NSView?
     private var folderField: NSTextField?, limitField: NSTextField?
     private var folderError: NSTextField?, limitError: NSTextField?, loginError: NSTextField?
 
-    init(services: AppServices) {
+    init(services: AppServices, models: TesseractModels = .shared) {
+        self.models = models
         self.services = services
         editor = ShortcutListEditor(services.settings.hotkeys)
         let w = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 560, height: 600), styleMask: [.titled, .closable, .miniaturizable],
@@ -348,6 +353,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
                 showFeatureFields()
             }, to: col, top: i == 0 ? 10 : 12)
             Form.add(Form.note(f.details), to: col, top: 4, indent: Form.checkIndent)
+            if f == .ocr { addEnginePicker(to: col) }
         }
 
         let history = Form.stack()
@@ -430,6 +436,66 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         showFeatureFields()
     }
 
+    private func addEnginePicker(to column: NSStackView) {
+        let group = Form.stack()
+        Form.add(themeLabel(Loc.t("Mac.Ocr.Engine")), to: group, top: 0)
+        let picker = NSPopUpButton(frame: .zero, pullsDown: false)
+        picker.identifier = NSUserInterfaceItemIdentifier("ocr-engine")
+        picker.setAccessibilityLabel(Loc.t("Mac.Ocr.Engine"))
+        for engine in OcrEngine.allCases {
+            picker.addItem(withTitle: engine.title)
+            picker.lastItem?.representedObject = engine.rawValue
+        }
+        picker.whenClicked { [weak self, weak picker] in
+            guard let id = picker?.selectedItem?.representedObject as? String, let engine = OcrEngine(rawValue: id) else { return }
+            self?.selectEngine(engine)
+        }
+        enginePopup = picker
+        Form.add(picker, to: group, top: 4, fill: false)
+        let note = Form.note("")
+        engineNote = note
+        Form.add(note, to: group, top: 4)
+        engineRow = Form.add(group, to: column, top: 8, indent: Form.checkIndent)
+        updateEnginePicker()
+    }
+
+    private func selectEngine(_ engine: OcrEngine) {
+        modelTask?.cancel()
+        modelTask = nil
+        modelError = false
+        guard engine == .tesseract else {
+            settings.ocrEngine = .vision
+            save()
+            updateEnginePicker()
+            return
+        }
+        modelTask = Task { @MainActor [weak self, models] in
+            do {
+                _ = try await models.prepare()
+                guard !Task.isCancelled, let self else { return }
+                self.settings.ocrEngine = .tesseract
+                self.save()
+            } catch {
+                guard !Task.isCancelled, let self else { return }
+                Log.error("Tesseract model installation failed", error)
+                self.modelError = true
+            }
+            self?.modelTask = nil
+            self?.updateEnginePicker()
+        }
+        updateEnginePicker()
+    }
+
+    private func updateEnginePicker() {
+        let engine = modelTask == nil ? settings.ocrEngine : .tesseract
+        enginePopup?.selectItem(withTitle: engine.title)
+        let key: String
+        if modelTask != nil { key = "Mac.Ocr.Preparing" }
+        else if modelError { key = "Mac.Ocr.DownloadFailed" }
+        else { key = engine == .tesseract ? "Mac.Ocr.Ready" : "Mac.Ocr.ModelsHint" }
+        engineNote?.stringValue = Loc.t(key)
+    }
+
     static var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev" }
 
     private static func open(_ url: String) {
@@ -438,6 +504,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
     /// A turned-off feature hides its fields right away (history: its section and "Enter copies"; pins: its box).
     private func showFeatureFields() {
+        engineRow?.isHidden = !settings.isOn(.ocr)
         historySection?.isHidden = !settings.isOn(.history)
         enterCopiesRow?.isHidden = !settings.isOn(.history)
         excludePinsRow?.isHidden = !settings.isOn(.pins)

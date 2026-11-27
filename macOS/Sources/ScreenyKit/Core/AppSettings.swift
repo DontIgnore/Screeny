@@ -34,6 +34,7 @@ public final class AppSettings: Codable {
     public var excludePinsFromCapture = false
     public var keepOriginals = false
     public var snapEnabled = true
+    var ocrEngine = OcrEngine.vision
     public var checkForUpdates = true
     public var setupWizardVersion = 0
     public var disabledFeatures: [String] = []
@@ -73,6 +74,7 @@ public final class AppSettings: Codable {
         copyOnCapture = v(.copyOnCapture, d.copyOnCapture); startAtLogin = v(.startAtLogin, d.startAtLogin)
         lastColor = v(.lastColor, d.lastColor); lastThickness = v(.lastThickness, d.lastThickness)
         excludePinsFromCapture = v(.excludePinsFromCapture, d.excludePinsFromCapture); keepOriginals = v(.keepOriginals, d.keepOriginals)
+        ocrEngine = v(.ocrEngine, d.ocrEngine)
         snapEnabled = v(.snapEnabled, d.snapEnabled); checkForUpdates = v(.checkForUpdates, d.checkForUpdates)
         setupWizardVersion = v(.setupWizardVersion, d.setupWizardVersion); disabledFeatures = v(.disabledFeatures, d.disabledFeatures)
         language = v(.language, d.language); installId = v(.installId, d.installId)

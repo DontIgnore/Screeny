@@ -1,7 +1,7 @@
 {
  "About.NotUpdatable": "Screeny para Mac no instala las actualizaciones por sí solo. Las versiones nuevas están en la página de versiones de GitHub.",
  "App.StartupFailed": "No se pudo cambiar la opción «Abrir al iniciar sesión». Consulta el registro para más detalles.",
- "Common.PrivacyNote": "Las capturas nunca se envían a ningún sitio. Screeny solo se conecta para buscar actualizaciones y cuando tú mismo envías un informe.",
+ "Common.PrivacyNote": "Screeny se conecta para buscar actualizaciones, descargar los modelos OCR que elijas y enviar tus informes. Las capturas se quedan en tu Mac.",
  "Feedback.DiagDpi": "DPI de la pantalla principal (96 = 1x)",
  "Feedback.DiagMonitors": "Pantallas",
  "Feedback.DiagOs": "macOS",
@@ -23,7 +23,13 @@
  "Mac.Settings.NeedOne": "Activa al menos un atajo. Si no, las capturas solo se podrán hacer desde el icono de la barra de menús.",
  "Mac.Settings.OpenAtLogin": "Abrir al iniciar sesión",
  "Mac.Settings.OpenKeyboardSettings": "Abrir ajustes del teclado",
- "Mac.Settings.PrivacyNote": "Las capturas nunca se envían a ningún sitio. Screeny se conecta a internet solo para buscar actualizaciones y cuando tú mismo envías un informe.",
+ "Mac.Settings.PrivacyNote": "Screeny se conecta para buscar actualizaciones, descargar los modelos OCR que elijas y enviar tus informes. Las capturas se quedan en tu Mac.",
+ "Mac.Ocr.Engine": "Motor de OCR",
+ "Mac.Ocr.ModelsHint": "Tesseract usa modelos de inglés y ruso (8 MB). Al elegirlo se descargan los que falten.",
+ "Mac.Ocr.Preparing": "Preparando los modelos de inglés y ruso…",
+ "Mac.Ocr.Ready": "Los modelos de inglés y ruso están listos para usar sin conexión.",
+ "Mac.Ocr.DownloadFailed": "No se pudieron preparar los modelos. Vuelve a elegir Tesseract.",
+ "Mac.Ocr.RecognitionFailed": "Tesseract no pudo reconocer esta imagen.",
  "Mac.Settings.SetupWizard": "Asistente de configuración…",
  "Mac.Settings.SystemShortcut": "{0} es un atajo de capturas de pantalla de macOS. Desactívalo en Ajustes del Sistema › Teclado › Funciones rápidas de teclado › Capturas de pantalla; si no, Screeny nunca recibirá la pulsación.",
  "Mac.Tray.Setup": "Configuración y permisos…",
@@ -40,5 +46,5 @@
  "Update.UpdateAndRestart": "Abrir página de descarga",
  "Updates.NotUpdatableText": "Screeny para Mac no instala las actualizaciones por sí solo. Puedes descargar la versión nueva en la página de versiones de GitHub.",
  "Wizard.IntroReady": "Elige los atajos de captura y las funciones que quieras.",
- "Wizard.PrivacyNote": "Las capturas nunca se envían a ningún sitio. Screeny solo se conecta para buscar versiones nuevas en GitHub y cuando tú mismo envías un informe."
+ "Wizard.PrivacyNote": "Screeny se conecta para buscar actualizaciones, descargar los modelos OCR que elijas y enviar tus informes. Las capturas se quedan en tu Mac."
 }

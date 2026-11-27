@@ -95,8 +95,15 @@ public struct DetectedCode: Equatable {
     }
 }
 
-/// Text and code recognition with Vision: runs fully on the Mac.
+/// Local text recognition and Vision barcode detection.
 public enum OcrService {
+    static func recognize(_ image: CGImage, engine: OcrEngine, models: TesseractModels = .shared) async throws -> OcrLayout {
+        switch engine {
+        case .vision: return try recognize(image)
+        case .tesseract: return try TesseractOCR.recognize(image, models: await models.prepare())
+        }
+    }
+
     /// Words with boxes in image pixels (y-down). CJK lines are kept without spaces.
     public static func recognize(_ image: CGImage) throws -> OcrLayout {
         let req = VNRecognizeTextRequest()

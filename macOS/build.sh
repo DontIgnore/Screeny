@@ -24,6 +24,7 @@ cp "$bin/Screeny" "$app/Contents/MacOS/Screeny"
 cp -R "$bin/Screeny_ScreenyKit.bundle" "$app/Contents/Resources/"
 cp Support/AppIcon.icns "$app/Contents/Resources/"
 cp ../LICENSE "$app/Contents/Resources/LICENSE.txt"
+cp Support/OCR-NOTICES.txt "$app/Contents/Resources/"
 sed "s/__BUILD__/$(date +%Y%m%d%H%M)/" Support/Info.plist > "$app/Contents/Info.plist"
 
 # Signing identity: $SCREENY_SIGN_IDENTITY, else the first Apple Development / Developer ID certificate, else ad-hoc.

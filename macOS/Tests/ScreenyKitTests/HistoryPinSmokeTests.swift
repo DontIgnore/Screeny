@@ -2,7 +2,7 @@ import AppKit
 import XCTest
 @testable import ScreenyKit
 
-private final class FakeServices: AppServices {
+final class FakeServices: AppServices {
     let settings = AppSettings()
     let history: HistoryStore
     let historyChanged = Notification.Name("test.historyChanged")

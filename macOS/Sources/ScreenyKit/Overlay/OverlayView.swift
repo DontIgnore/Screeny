@@ -695,12 +695,13 @@ final class OverlayView: FlippedView, CanvasModel, AnnotationEditorHost, FlyoutH
         let region = selection.rect
         // Recognize what would be copied (without the frame): blurred text doesn't turn back into text.
         let image = ImageComposer.compose(shot, region: region, doc: document)
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        let engine = settings.ocrEngine
+        Task.detached(priority: .userInitiated) { [weak self] in
             var layout: OcrLayout?
             var failure: String?
-            do { layout = try OcrService.recognize(image) } catch { failure = Loc.f("TextMode.Failed", error.localizedDescription) }
+            do { layout = try await OcrService.recognize(image, engine: engine) } catch { failure = Loc.f("TextMode.Failed", error.localizedDescription) }
             let found = OcrService.scanCodes(image)
-            DispatchQueue.main.async {
+            await MainActor.run { [weak self, layout, failure] in
                 guard let self, generation == self.ocrGeneration, !self.closing, self.textMode else { return }
                 let offset = CGVector(dx: region.x, dy: region.y)
                 let mapped = found.map { DetectedCode(format: $0.format, text: $0.text, box: $0.box.offset(offset)) }

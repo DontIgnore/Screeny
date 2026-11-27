@@ -1,7 +1,7 @@
 {
  "About.NotUpdatable": "Screeny for Mac doesn't install updates itself. New versions are on the GitHub releases page.",
  "App.StartupFailed": "Couldn't change the “Open at login” setting. See the log for details.",
- "Common.PrivacyNote": "Screenshots are never sent anywhere. Screeny goes online only to check for updates and when you send a report yourself.",
+ "Common.PrivacyNote": "Screeny connects to check for updates, download selected OCR models and send reports you submit. Screenshots stay on your Mac.",
  "Feedback.DiagDpi": "DPI of the main display (96 = 1x)",
  "Feedback.DiagMonitors": "Displays",
  "Feedback.DiagOs": "macOS",
@@ -23,7 +23,13 @@
  "Mac.Settings.NeedOne": "Turn on at least one shortcut. Otherwise screenshots can only be taken from the menu bar icon.",
  "Mac.Settings.OpenAtLogin": "Open at login",
  "Mac.Settings.OpenKeyboardSettings": "Open Keyboard Settings",
- "Mac.Settings.PrivacyNote": "Screenshots are never sent anywhere. Screeny goes online only to check for updates and when you send a report yourself.",
+ "Mac.Settings.PrivacyNote": "Screeny connects to check for updates, download selected OCR models and send reports you submit. Screenshots stay on your Mac.",
+ "Mac.Ocr.Engine": "OCR engine",
+ "Mac.Ocr.ModelsHint": "Tesseract uses English and Russian models (8 MB). Missing models download when you select it.",
+ "Mac.Ocr.Preparing": "Preparing English and Russian models…",
+ "Mac.Ocr.Ready": "English and Russian models are ready for offline recognition.",
+ "Mac.Ocr.DownloadFailed": "Couldn’t prepare the models. Select Tesseract again to retry.",
+ "Mac.Ocr.RecognitionFailed": "Tesseract could not recognize this image.",
  "Mac.Settings.SetupWizard": "Setup wizard…",
  "Mac.Settings.SystemShortcut": "{0} is a macOS screenshot shortcut. Turn it off in System Settings › Keyboard › Keyboard Shortcuts › Screenshots, otherwise Screeny never gets the key press.",
  "Mac.Tray.Setup": "Setup and permissions…",
@@ -40,5 +46,5 @@
  "Update.UpdateAndRestart": "Open download page",
  "Updates.NotUpdatableText": "Screeny for Mac doesn't install updates itself. You can download the new version from the GitHub releases page.",
  "Wizard.IntroReady": "Choose your capture shortcuts and the features you want.",
- "Wizard.PrivacyNote": "Screenshots are never sent anywhere. Screeny goes online only to check GitHub for new versions and when you send a report yourself."
+ "Wizard.PrivacyNote": "Screeny connects to check for updates, download selected OCR models and send reports you submit. Screenshots stay on your Mac."
 }

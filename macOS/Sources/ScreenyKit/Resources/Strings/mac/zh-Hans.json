@@ -1,7 +1,7 @@
 {
  "About.NotUpdatable": "Mac 版 Screeny 不会自动安装更新。新版本可在 GitHub 的发布页面下载。",
  "App.StartupFailed": "无法更改“登录时打开”设置。详情请查看日志。",
- "Common.PrivacyNote": "截图不会上传到任何地方。Screeny 只在检查更新以及你自己发送报告时联网。",
+ "Common.PrivacyNote": "Screeny 会联网检查更新、下载你选择的 OCR 模型和发送你提交的报告。截图保留在 Mac 上。",
  "Feedback.DiagDpi": "主显示器 DPI（96 = 1x）",
  "Feedback.DiagMonitors": "显示器",
  "Feedback.DiagOs": "macOS",
@@ -22,7 +22,13 @@
  "Mac.Settings.NeedOne": "请至少开启一个快捷键，否则只能通过菜单栏图标截图。",
  "Mac.Settings.OpenAtLogin": "登录时打开",
  "Mac.Settings.OpenKeyboardSettings": "打开键盘设置",
- "Mac.Settings.PrivacyNote": "截图不会被发送到任何地方。Screeny 仅在检查更新以及你主动发送报告时联网。",
+ "Mac.Settings.PrivacyNote": "Screeny 会联网检查更新、下载你选择的 OCR 模型和发送你提交的报告。截图保留在 Mac 上。",
+ "Mac.Ocr.Engine": "OCR 引擎",
+ "Mac.Ocr.ModelsHint": "Tesseract 使用英语和俄语模型（8 MB）。选中时会下载缺少的模型。",
+ "Mac.Ocr.Preparing": "正在准备英语和俄语模型…",
+ "Mac.Ocr.Ready": "英语和俄语模型已就绪，可离线识别。",
+ "Mac.Ocr.DownloadFailed": "未能准备模型。请重新选择 Tesseract 再试。",
+ "Mac.Ocr.RecognitionFailed": "Tesseract 无法识别这张图片。",
  "Mac.Settings.SetupWizard": "设置向导…",
  "Mac.Settings.SystemShortcut": "{0} 是 macOS 的截屏快捷键。请在“系统设置 › 键盘 › 键盘快捷键 › 截屏”中将其关闭，否则 Screeny 收不到这次按键。",
  "Mac.Tray.Setup": "设置与权限…",
@@ -39,5 +45,5 @@
  "Update.UpdateAndRestart": "打开下载页面",
  "Updates.NotUpdatableText": "Mac 版 Screeny 不会自动安装更新。可在 GitHub 发布页面下载新版本。",
  "Wizard.IntroReady": "请选择截图快捷键和需要的功能。",
- "Wizard.PrivacyNote": "截图不会发送到任何地方。Screeny 只会在 GitHub 检查新版本以及你自己发送报告时联网。"
+ "Wizard.PrivacyNote": "Screeny 会联网检查更新、下载你选择的 OCR 模型和发送你提交的报告。截图保留在 Mac 上。"
 }
