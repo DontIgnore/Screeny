@@ -62,6 +62,7 @@ public class SettingsStoreTests : IDisposable
             SnapEnabled = false,
             CheckForUpdates = false,
             PreciseOcr = true,
+            TesseractOcr = true,
             SetupWizardVersion = 3,
             KnownConflicts = ["lightshot", "sharex"],
             DisabledFeatures = ["ocr", "history"],
@@ -75,7 +76,7 @@ public class SettingsStoreTests : IDisposable
         };
         var defaults = new AppSettings();
         var props = typeof(AppSettings).GetProperties();
-        Assert.Equal(29, props.Length); // new field — add here
+        Assert.Equal(30, props.Length); // new field — add here
         // Each field actually validated; saved file format version always current.
         foreach (var p in props.Where(p => p.Name != nameof(AppSettings.SettingsVersion))) Assert.NotEqual(p.GetValue(defaults), p.GetValue(s));
 

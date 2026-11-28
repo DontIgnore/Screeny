@@ -8,8 +8,7 @@ namespace Screeny.Settings;
 
 /// <summary>
 /// “Precise recognition (PaddleOCR)” block in settings, under “Text and QR recognition”. Module not installed —
-/// “Download” (with progress and cancel); installed — “Use” checkbox (saved with window) and “Delete module”;
-/// old version — “Update module”. Download/delete run immediately, not on “Save”.
+/// “Download” (with progress and cancel); installed — “Delete module”; old version — “Update module”.
 /// </summary>
 public sealed class PreciseOcrPanel
 {
@@ -17,7 +16,6 @@ public sealed class PreciseOcrPanel
     private readonly StackPanel _actions = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
     private readonly TextBlock _state = new() { TextWrapping = TextWrapping.Wrap, LineHeight = 17, Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
-    private readonly CheckBox _use = new() { Margin = new Thickness(0, 10, 0, 0) };
     private readonly Grid _bar = new() { Height = 4, Margin = new Thickness(0, 12, 0, 0) };
     private readonly ColumnDefinition _done = new(), _rest = new();
     // Right margin per button: hidden don't shift visible.
@@ -27,16 +25,14 @@ public sealed class PreciseOcrPanel
     private readonly Button _undo = new() { Margin = new Thickness(0, 0, 8, 0) };
     private readonly TextBlock _caption = new() { TextWrapping = TextWrapping.Wrap, LineHeight = 17, Margin = new Thickness(0, 4, 0, 0) };
 
-    public StackPanel Root { get; } = new() { Margin = new Thickness(28, 12, 0, 0) };
+    public StackPanel Root { get; } = new() { Margin = new Thickness(0, 10, 0, 0) };
 
-    /// <param name="use">Current <see cref="AppSettings.PreciseOcr"/> value.</param>
-    public PreciseOcrPanel(IPreciseOcrHost host, bool use)
+    public PreciseOcrPanel(IPreciseOcrHost host)
     {
         _host = host;
         var title = new TextBlock();
         Loc.Bind(title, TextBlock.TextProperty, "PreciseOcr.Title");
         title.SetResourceReference(FrameworkElement.StyleProperty, "Body");
-        Loc.Bind(_use, ContentControl.ContentProperty, "PreciseOcr.Use");
         Loc.Bind(_cancel, ContentControl.ContentProperty, "Common.Cancel");
         Loc.Bind(_remove, ContentControl.ContentProperty, "PreciseOcr.Remove");
         Loc.Bind(_undo, ContentControl.ContentProperty, "PreciseOcr.Undo");
@@ -54,7 +50,6 @@ public sealed class PreciseOcrPanel
         _bar.Children.Add(fill);
         Loc.Bind(_bar, AutomationProperties.NameProperty, "PreciseOcr.Progress");
 
-        _use.IsChecked = use;
         _download.SetResourceReference(FrameworkElement.StyleProperty, "AccentButton");
         _download.Click += (_, _) => _host.StartDownload();
         _cancel.Click += (_, _) => _host.CancelDownload();
@@ -65,27 +60,22 @@ public sealed class PreciseOcrPanel
         _actions.Children.Add(_cancel);
         _actions.Children.Add(_remove);
 
-        foreach (var e in new UIElement[] { title, _caption, _use, _bar, _state, _actions, _error }) Root.Children.Add(e);
+        foreach (var e in new UIElement[] { title, _caption, _bar, _state, _actions, _error }) Root.Children.Add(e);
         _host.Changed += Show;
         Root.Unloaded += (_, _) => _host.Changed -= Show;
         Show();
     }
 
-    /// <summary>“Use” value for saving; null — no module of needed version, checkbox hidden (stays as was).</summary>
-    public bool? Use => _host.Status.Ready ? _use.IsChecked == true : null;
-
-    /// <summary>Download finished and consent already written to settings (see App): checkbox per them.</summary>
-    public void SetUse(bool use) => _use.IsChecked = use;
-
     /// <summary>UI language changed: labels with substitutions rebuilt.</summary>
     public void Refresh() => Show();
+
+    internal bool RemovalPending => _host.Status.RemovalPending;
 
     private void Show()
     {
         _caption.Text = Loc.F("PreciseOcr.Caption", OcrModule.SizeText);
         var s = _host.Status;
         void Visible(UIElement e, bool on) => e.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
-        Visible(_use, s.Ready && !s.Downloading);
         Visible(_bar, s.Downloading);
         Visible(_cancel, s.Downloading);
         Visible(_download, !s.Downloading && !s.Ready && !s.RemovalPending);

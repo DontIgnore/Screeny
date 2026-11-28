@@ -23,9 +23,8 @@ namespace Screeny;
 /// <item><c>--update-source &lt;folder&gt;</c> (only with <c>--dev</c>) — search updates in local releases folder
 /// (result of <c>tools/pack.ps1</c>) instead of GitHub. Without key dev instance never checks updates.</item>
 /// <item><c>--check-updates</c> (only with <c>--dev</c>) — manual update check right after startup.</item>
-/// <item><c>--module-source &lt;folder&gt;</c> (only with <c>--dev</c>) — take precise recognition module archive
-/// (<c>Screeny-OcrModule-N.zip</c>, result of <c>tools/pack-ocr-module.ps1</c>) from local folder instead of GitHub. Without this
-/// key dev instance never downloads module.</item>
+/// <item><c>--module-source &lt;folder&gt;</c> (only with <c>--dev</c>) — read OCR downloads from a local folder:
+/// <c>Screeny-OcrModule-N.zip</c> for PaddleOCR, or <c>eng.traineddata</c> and <c>rus.traineddata</c> for Tesseract.</item>
 /// <item><c>--feedback-endpoint &lt;url&gt;</c> (only with <c>--dev</c>) — where to send error/suggestion messages
 /// (own test server). Without key dev instance never sends, “Send” says address not set.</item>
 /// <item><c>--feedback bug|idea</c> — open error/suggestion window right after startup. With <c>--dev</c> and

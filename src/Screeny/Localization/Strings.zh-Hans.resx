@@ -310,6 +310,36 @@ Screeny 将关闭。请重新启动并再次更新。</value>
   <data name="Units.Megabytes" xml:space="preserve">
     <value>{0} MB</value>
   </data>
+  <data name="OcrEngine.Label" xml:space="preserve">
+    <value>OCR 引擎</value>
+  </data>
+  <data name="OcrEngine.Windows" xml:space="preserve">
+    <value>Windows OCR</value>
+  </data>
+  <data name="OcrEngine.Paddle" xml:space="preserve">
+    <value>PaddleOCR（高精度）</value>
+  </data>
+  <data name="OcrEngine.DownloadHint" xml:space="preserve">
+    <value>保存时会下载约 8 MB 的英语和俄语模型。识别可离线运行。</value>
+  </data>
+  <data name="OcrEngine.Offline" xml:space="preserve">
+    <value>英语和俄语模型已在此电脑上。识别可离线运行。</value>
+  </data>
+  <data name="OcrEngine.Preparing" xml:space="preserve">
+    <value>正在准备 Tesseract 模型…</value>
+  </data>
+  <data name="OcrEngine.DownloadFailed" xml:space="preserve">
+    <value>无法准备模型。请检查网络连接后重试保存。</value>
+  </data>
+  <data name="OcrEngine.RuntimeUnavailable" xml:space="preserve">
+    <value>Tesseract 需要适用于此架构的最新版 Microsoft Visual C++ Redistributable。请安装后重试保存。</value>
+  </data>
+  <data name="OcrEngine.RecognitionFailed" xml:space="preserve">
+    <value>Tesseract 无法识别此图像。请打开设置并再次保存 OCR 引擎以检查模型。</value>
+  </data>
+  <data name="OcrEngine.LocalSourceRequired" xml:space="preserve">
+    <value>开发实例需通过 --module-source 指定包含英语和俄语模型的文件夹。</value>
+  </data>
   <data name="PreciseOcr.Title" xml:space="preserve">
     <value>精确文字识别（PaddleOCR）</value>
   </data>

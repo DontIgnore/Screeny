@@ -310,6 +310,36 @@ Screeny закроется; запустите его снова и повтор
   <data name="Units.Megabytes" xml:space="preserve">
     <value>{0} МБ</value>
   </data>
+  <data name="OcrEngine.Label" xml:space="preserve">
+    <value>Движок распознавания текста</value>
+  </data>
+  <data name="OcrEngine.Windows" xml:space="preserve">
+    <value>Windows OCR</value>
+  </data>
+  <data name="OcrEngine.Paddle" xml:space="preserve">
+    <value>PaddleOCR (точное)</value>
+  </data>
+  <data name="OcrEngine.DownloadHint" xml:space="preserve">
+    <value>При сохранении скачаются модели русского и английского языков (около 8 МБ). Распознавание работает офлайн.</value>
+  </data>
+  <data name="OcrEngine.Offline" xml:space="preserve">
+    <value>Модели русского и английского языков уже на этом компьютере. Распознавание работает офлайн.</value>
+  </data>
+  <data name="OcrEngine.Preparing" xml:space="preserve">
+    <value>Подготовка моделей Tesseract…</value>
+  </data>
+  <data name="OcrEngine.DownloadFailed" xml:space="preserve">
+    <value>Не удалось подготовить модели. Проверьте подключение и попробуйте сохранить настройки ещё раз.</value>
+  </data>
+  <data name="OcrEngine.RuntimeUnavailable" xml:space="preserve">
+    <value>Для Tesseract нужен актуальный пакет Microsoft Visual C++ Redistributable для вашей архитектуры. Установите его и попробуйте сохранить настройки ещё раз.</value>
+  </data>
+  <data name="OcrEngine.RecognitionFailed" xml:space="preserve">
+    <value>Tesseract не смог распознать изображение. Откройте настройки и сохраните выбранный движок ещё раз, чтобы проверить модели.</value>
+  </data>
+  <data name="OcrEngine.LocalSourceRequired" xml:space="preserve">
+    <value>Для тестового запуска укажите папку с моделями русского и английского языков через --module-source.</value>
+  </data>
   <data name="PreciseOcr.Title" xml:space="preserve">
     <value>Точное распознавание (PaddleOCR)</value>
   </data>

@@ -246,7 +246,7 @@ public partial class App : Application, INotifyPropertyChanged
         var report = HotkeyReport;
         bool printScreenReserved = PrintScreenPolicy.IsReservedBySystem(HotkeySpec.PrintScreen);
         if (IsDev && Args.Scenario == "hotkey-problems") (report, printScreenReserved) = (DevHotkeyProblems(), true);
-        _settingsWindow = new SettingsWindow(Settings, report, printScreenReserved, SafeIsStartupEnabled(), ApplySettings, OcrModuleHost);
+        _settingsWindow = new SettingsWindow(Settings, report, printScreenReserved, SafeIsStartupEnabled(), ApplySettings, OcrModuleHost, _tesseractModels);
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         _settingsWindow.Show();
         _settingsWindow.Activate();
@@ -336,6 +336,7 @@ public partial class App : Application, INotifyPropertyChanged
         Settings.SnapEnabled = updated.SnapEnabled;
         Settings.CheckForUpdates = updated.CheckForUpdates;
         Settings.PreciseOcr = updated.PreciseOcr;
+        Settings.TesseractOcr = updated.TesseractOcr;
         Settings.Language = updated.Language;
         ApplyFeatures();
         Loc.Apply(Settings.Language);
@@ -489,7 +490,7 @@ public partial class App : Application, INotifyPropertyChanged
                 shot = ScreenCapture.CaptureVirtualScreen();
                 windows = WindowFinder.Snapshot(shot.VirtualRect, exclude: OwnWindowHandles());
             }
-            var overlay = new OverlayWindow(shot, windows, Settings, dev, OcrRefiner);
+            var overlay = new OverlayWindow(shot, windows, Settings, dev, OcrRefiner) { TesseractModels = _tesseractModels };
             overlay.Completed += OnCaptureCompleted;
             overlay.DisplaysChanged += () => Notify(Loc.T("App.DisplaysChanged"));
             overlay.Closed += (_, _) => { _capturing = false; SaveSettings(); }; // last color and thickness

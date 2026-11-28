@@ -310,6 +310,36 @@ Screeny se cerrará. Vuelve a abrirlo y repite la actualización.</value>
   <data name="Units.Megabytes" xml:space="preserve">
     <value>{0} MB</value>
   </data>
+  <data name="OcrEngine.Label" xml:space="preserve">
+    <value>Motor de OCR</value>
+  </data>
+  <data name="OcrEngine.Windows" xml:space="preserve">
+    <value>OCR de Windows</value>
+  </data>
+  <data name="OcrEngine.Paddle" xml:space="preserve">
+    <value>PaddleOCR (preciso)</value>
+  </data>
+  <data name="OcrEngine.DownloadHint" xml:space="preserve">
+    <value>Al guardar se descargan unos 8 MB de modelos de inglés y ruso. El reconocimiento funciona sin conexión.</value>
+  </data>
+  <data name="OcrEngine.Offline" xml:space="preserve">
+    <value>Los modelos de inglés y ruso están en este equipo. El reconocimiento funciona sin conexión.</value>
+  </data>
+  <data name="OcrEngine.Preparing" xml:space="preserve">
+    <value>Preparando los modelos de Tesseract…</value>
+  </data>
+  <data name="OcrEngine.DownloadFailed" xml:space="preserve">
+    <value>No se pudieron preparar los modelos. Comprueba la conexión y vuelve a guardar.</value>
+  </data>
+  <data name="OcrEngine.RuntimeUnavailable" xml:space="preserve">
+    <value>Tesseract necesita la versión más reciente de Microsoft Visual C++ Redistributable para esta arquitectura. Instálala y vuelve a guardar.</value>
+  </data>
+  <data name="OcrEngine.RecognitionFailed" xml:space="preserve">
+    <value>Tesseract no pudo reconocer esta imagen. Abre los ajustes y vuelve a guardar el motor de OCR para comprobar los modelos.</value>
+  </data>
+  <data name="OcrEngine.LocalSourceRequired" xml:space="preserve">
+    <value>Para una instancia de desarrollo, indica la carpeta con los modelos de inglés y ruso mediante --module-source.</value>
+  </data>
   <data name="PreciseOcr.Title" xml:space="preserve">
     <value>OCR preciso (PaddleOCR)</value>
   </data>

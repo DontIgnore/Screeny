@@ -4,6 +4,9 @@ Screeny — third-party notices
 Screeny.exe includes the following third-party components. The optional precise
 OCR module (downloaded separately on request) carries its own licenses in its
 LICENSES folder (ONNX Runtime native library, PP-OCRv5 models, Visual C++ runtime).
+Tesseract and Leptonica license texts are in Tesseract-Licenses.
+The separately downloaded tessdata_fast models are also Apache License 2.0
+(https://github.com/tesseract-ocr/tessdata_fast).
 
 Component                                    License
 -------------------------------------------  -----------------------------------
@@ -12,6 +15,8 @@ H.NotifyIcon, H.NotifyIcon.Wpf,              MIT
 Velopack 1.2.161                             MIT
 ZXing.Net 0.16.9                             Apache License 2.0
 Microsoft.ML.OnnxRuntime.Managed 1.31.0      MIT
+Tesseract 5.5.4                              Apache License 2.0
+Leptonica 1.87.0                             BSD 2-Clause
 System.Numerics.Tensors 9.0.0                MIT (.NET)
 WinRT.Runtime, Microsoft.Windows.SDK.NET     Microsoft, part of the .NET SDK
   (Windows SDK projection for .NET)          (C#/WinRT runtime: MIT)
