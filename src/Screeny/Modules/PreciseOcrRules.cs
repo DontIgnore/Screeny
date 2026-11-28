@@ -1,4 +1,5 @@
 using Screeny.Features;
+using Screeny.Ocr;
 using Screeny.Settings;
 
 namespace Screeny.Modules;
@@ -20,12 +21,12 @@ public static class PreciseOcrRules
     /// and changelog filter.
     /// </summary>
     public static bool IsActive(AppSettings settings, int? installedVersion)
-        => settings.IsFeatureOn(FeatureCatalog.Ocr) && settings.PreciseOcr && installedVersion == OcrModule.Version;
+        => settings.IsFeatureOn(FeatureCatalog.Ocr) && settings.SelectedOcrEngine() == OcrEngineChoice.Paddle && installedVersion == OcrModule.Version;
 
     /// <summary>Module installed but wrong version (app updated): Windows OCR works, settings show “Update module”.
     /// Module itself never re-downloaded without pressing.</summary>
     public static bool NeedsModuleUpdate(AppSettings settings, int? installedVersion)
-        => settings.IsFeatureOn(FeatureCatalog.Ocr) && settings.PreciseOcr && installedVersion is { } v && v != OcrModule.Version;
+        => settings.IsFeatureOn(FeatureCatalog.Ocr) && settings.SelectedOcrEngine() == OcrEngineChoice.Paddle && installedVersion is { } v && v != OcrModule.Version;
 
     /// <summary>
     /// Wizard offers “Download precise recognition”: module of needed version absent, deletion not waiting for restart (download

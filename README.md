@@ -127,16 +127,20 @@ Windows holds PrintScreen and no other shortcut works, Screeny turns on `Ctrl+Al
 ### Text and QR codes
 
 Press `Ctrl+T` and Screeny highlights the text it found in your screenshot. Select what you need with the mouse and
-press Enter to copy it. This uses the OCR built into Windows, for every language in your Windows profile that has OCR
-installed.
+press Enter to copy it. By default, Screeny uses Windows OCR for languages in your Windows profile that have OCR
+installed. Choose Windows OCR, PaddleOCR, or Tesseract under **Text recognition and QR** in Settings.
 
 QR codes and barcodes (QR, Data Matrix, EAN-13/8, UPC-A, Code 128/39) are found at the same time. Click a code to see
 its contents and copy them. For `http` and `https` links there is also an "Open" button. Screeny never opens a link
 by itself.
 
-**Precise OCR module (optional).** Windows OCR often misses small screen text and nicknames. You can download a
+**Tesseract (optional).** Select Tesseract and save to download the English and Russian models (about 8 MB).
+Screeny checks their SHA-256 hashes and runs recognition offline. Tesseract uses Microsoft's
+[Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+
+**PaddleOCR (optional).** Windows OCR often misses small screen text and nicknames. You can download a
 PaddleOCR module of about 30 MB that reads them much better. It is off until you ask for it: click "Download" in
-settings under "Text recognition and QR", or tick the box in the first-run wizard. After that, `Ctrl+T` shows the
+settings after selecting PaddleOCR, or tick the box in the first-run wizard. After that, `Ctrl+T` shows the
 Windows result right away and swaps in the better one a moment later. A typical 800×400 area takes about 0.2 s and a
 full 1920×1080 screen about 2 s on a fast desktop CPU. The module reads Cyrillic and Latin text. For other scripts,
 like Chinese or Japanese, Screeny keeps the Windows result. The models load on first use and unload after three
@@ -187,7 +191,8 @@ Your screenshots never leave your computer. Screeny goes online for three things
   you. It downloads the update in the background and applies it quietly when you quit. You can check by hand from the
   tray menu ("Check for updates…") or turn checks off in settings ("Check for updates"). Turning checks off stops
   both the prompts and the quiet updates.
-- **The precise OCR module**, only when you click to download it. This works even with update checks turned off.
+- **OCR downloads**, when you request the PaddleOCR module or save Tesseract as your OCR engine for the first time.
+  This works even with update checks turned off.
 - **A report you send yourself**, from "Report a bug…" or "Suggest an improvement…". It goes to screeny.page with
   what you typed and, for a bug, technical details: versions, interface language, display scaling, the number of
   monitors and the last lines of the error log with your user name taken out. You can see them before sending or

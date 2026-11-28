@@ -9,7 +9,7 @@
     <RootNamespace>Screeny</RootNamespace>
     <ApplicationIcon>Assets\screeny.ico</ApplicationIcon>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.2.3</Version>
+    <Version>0.2.4</Version>
     <!-- Own Main (Program.cs): VelopackApp.Build().Run() must run before WPF. -->
     <StartupObject>Screeny.Program</StartupObject>
     <Product>Screeny</Product>
@@ -30,9 +30,22 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
     <!-- QR/barcodes in text mode (Apache-2.0) -->
     <PackageReference Include="ZXing.Net" Version="0.16.9" />
+    <!-- Use Tesseract's C API directly. Ship only the two native libraries for the Windows target. -->
+    <PackageReference Include="TesseractOCR" Version="[5.5.4]" GeneratePathProperty="true" ExcludeAssets="all" />
     <!-- Precise recognition (MIT): only managed part of ONNX Runtime. Native onnxruntime.dll not in exe —
          it's in downloadable module (Modules/OcrModule.cs) same version 1.31.0. -->
     <PackageReference Include="Microsoft.ML.OnnxRuntime.Managed" Version="[1.31.0]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <TesseractRuntime Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</TesseractRuntime>
+    <TesseractRuntime Condition="'$(RuntimeIdentifier)' == ''">$(NETCoreSdkRuntimeIdentifier)</TesseractRuntime>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PkgTesseractOCR)' != ''">
+    <None Include="$(PkgTesseractOCR)/runtimes/$(TesseractRuntime)/native/*.dll"
+          Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(PkgTesseractOCR)/native-licenses/*.txt"
+          Link="Tesseract-Licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\**\*" />

@@ -46,7 +46,11 @@ public static class FeatureGate
             updated.CopyOnCapture = current.CopyOnCapture;
         }
         if (!updated.IsFeatureOn(FeatureCatalog.Pins)) updated.ExcludePinsFromCapture = current.ExcludePinsFromCapture;
-        if (!updated.IsFeatureOn(FeatureCatalog.Ocr)) updated.PreciseOcr = current.PreciseOcr;
+        if (!updated.IsFeatureOn(FeatureCatalog.Ocr))
+        {
+            updated.PreciseOcr = current.PreciseOcr;
+            updated.TesseractOcr = current.TesseractOcr;
+        }
     }
 
     /// <summary>

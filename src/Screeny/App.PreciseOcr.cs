@@ -3,6 +3,7 @@ using Screeny.Localization;
 using Screeny.Logging;
 using Screeny.Modules;
 using Screeny.Ocr.Paddle;
+using Screeny.Ocr.Tesseract;
 
 namespace Screeny;
 
@@ -14,6 +15,7 @@ public partial class App
 {
     private PreciseOcrController? _ocrModule;
     private PreciseOcrService? _preciseOcr;
+    private TesseractModels _tesseractModels = null!;
     private bool _moduleUpdateHinted;
     // No overall timeout: on slow network 30 MB downloads longer than any reasonable limit. Hangs are caught by idle
     // timeout in ModuleInstaller (response and each data chunk within 30 s).
@@ -33,7 +35,9 @@ public partial class App
 
     private void InitPreciseOcr()
     {
-        var installer = new ModuleInstaller(OcrModule.ModulesRoot(IsDev), OcrModule.Spec);
+        string modulesRoot = OcrModule.ModulesRoot(IsDev);
+        _tesseractModels = new TesseractModels(Path.Combine(modulesRoot, "tesseract"), IsDev, Args.ModuleSource);
+        var installer = new ModuleInstaller(modulesRoot, OcrModule.Spec);
         var kind = ModuleInstaller.ChooseSource(IsDev, Args.ModuleSource);
         _preciseOcr = new PreciseOcrService(
             () => PreciseOcrRules.IsActive(Settings, _ocrModule?.InstalledVersion) ? _ocrModule?.ReadyFolder : null,
@@ -56,7 +60,7 @@ public partial class App
     }
 
     /// <summary>
-    /// Download finished. Success is also consent: “Use” is enabled and saved immediately (that's why button was pressed).
+    /// Download finished. Select PaddleOCR immediately when using Windows recognition.
     /// From wizard result comes as notification: its window is already closed by then.
     /// </summary>
     private void OnOcrModuleFinished(bool ok, string? error, bool notifyInTray)
@@ -100,15 +104,16 @@ public partial class App
         SetPreciseOcrConsent(true);
     }
 
-    /// <summary>Consent in settings and “Use” checkbox in open settings window are same value.</summary>
+    /// <summary>Apply PaddleOCR module changes without overriding an active Tesseract selection.</summary>
     private void SetPreciseOcrConsent(bool on)
     {
+        if (on && Settings.TesseractOcr) on = false;
         if (Settings.PreciseOcr != on)
         {
             Settings.PreciseOcr = on;
             SaveSettings();
         }
-        _settingsWindow?.RefreshPreciseOcr(on);
+        _settingsWindow?.RefreshOcrEngine();
     }
 
     private void DisposePreciseOcr()

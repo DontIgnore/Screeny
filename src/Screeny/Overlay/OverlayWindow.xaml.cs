@@ -15,6 +15,7 @@ using Screeny.Localization;
 using Screeny.Native;
 using Screeny.Ocr;
 using Screeny.Ocr.Paddle;
+using Screeny.Ocr.Tesseract;
 using Screeny.Overlay.Tools;
 using Screeny.Settings;
 
@@ -66,6 +67,7 @@ public partial class OverlayWindow : Window
     private bool _copyWhenReady;       // Enter/Ctrl+C pressed while still recognizing: copy as soon as ready
     // Precise recognition (downloadable module): Windows OCR result shown immediately, refinement in background replaces layout.
     private readonly IOcrRefiner? _refiner;
+    internal TesseractModels? TesseractModels { get; init; }
     private CancellationTokenSource? _refineCts;
     private bool _refining;            // refinement running: hint shows “refining…”
     private OcrLayout? _pendingRefined; // refinement arrived mid-selection gesture: applied when gesture ends
@@ -718,7 +720,8 @@ public partial class OverlayWindow : Window
         RefreshSelectionVisuals(); // original screenshot recognized, without decoration
         ShowHint(Loc.T("TextMode.Recognizing"));
         Cursor = Cursors.Wait;
-        _refiner?.TextModeUsed();
+        var engine = _settings.SelectedOcrEngine();
+        if (engine == OcrEngineChoice.Paddle) _refiner?.TextModeUsed();
         var clock = System.Diagnostics.Stopwatch.StartNew();
         Task<TimeSpan?>? prepared = null;
 
@@ -731,19 +734,23 @@ public partial class OverlayWindow : Window
         {
             // Recognize same as will go to copy (without decoration): blurred/pixelated doesn't become text.
             var image = ImageComposer.Compose(_shot.Bitmap, region, Document);
-            if (_refiner is { IsActive: true })
+            if (engine == OcrEngineChoice.Paddle && _refiner is { IsActive: true })
             {
                 pixels = OcrImage.FromBitmap(image); // same image — for refinement
                 prepared = PrepareRefinerAsync(clock); // module check and sessions — parallel with Windows OCR
             }
             codesTask = ScanCodesAsync(image); // QR/barcodes — parallel with OCR
-            layout = await OcrService.RecognizeLayoutAsync(image);
+            layout = engine == OcrEngineChoice.Tesseract
+                ? await TesseractOcr.RecognizeAsync(image, TesseractModels ?? throw new InvalidOperationException("Tesseract models are unavailable."))
+                : await OcrService.RecognizeLayoutAsync(image);
             if (layout is null) failure = Loc.T("TextMode.OcrUnavailable");
         }
         catch (Exception ex)
         {
             Screeny.Logging.Log.Error("OCR in overlay failed", ex);
-            failure = Loc.F("TextMode.Failed", ex.Message);
+            failure = engine == OcrEngineChoice.Tesseract
+                ? Loc.T("OcrEngine.RecognitionFailed")
+                : Loc.F("TextMode.Failed", ex.Message);
         }
         if (generation != _ocrGeneration || _closing || !_textMode) return;
 

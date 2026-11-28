@@ -310,6 +310,36 @@ Screeny を終了します。もう一度起動して、更新をやり直して
   <data name="Units.Megabytes" xml:space="preserve">
     <value>{0} MB</value>
   </data>
+  <data name="OcrEngine.Label" xml:space="preserve">
+    <value>OCR エンジン</value>
+  </data>
+  <data name="OcrEngine.Windows" xml:space="preserve">
+    <value>Windows OCR</value>
+  </data>
+  <data name="OcrEngine.Paddle" xml:space="preserve">
+    <value>PaddleOCR（高精度）</value>
+  </data>
+  <data name="OcrEngine.DownloadHint" xml:space="preserve">
+    <value>保存すると英語とロシア語のモデル（約 8 MB）がダウンロードされます。認識はオフラインで動作します。</value>
+  </data>
+  <data name="OcrEngine.Offline" xml:space="preserve">
+    <value>英語とロシア語のモデルはこの PC にあります。認識はオフラインで動作します。</value>
+  </data>
+  <data name="OcrEngine.Preparing" xml:space="preserve">
+    <value>Tesseract のモデルを準備しています…</value>
+  </data>
+  <data name="OcrEngine.DownloadFailed" xml:space="preserve">
+    <value>モデルを準備できませんでした。接続を確認して、もう一度保存してください。</value>
+  </data>
+  <data name="OcrEngine.RuntimeUnavailable" xml:space="preserve">
+    <value>Tesseract には、このアーキテクチャに対応する最新版の Microsoft Visual C++ 再頒布可能パッケージが必要です。インストールしてから、もう一度保存してください。</value>
+  </data>
+  <data name="OcrEngine.RecognitionFailed" xml:space="preserve">
+    <value>Tesseract で画像を認識できませんでした。設定を開き、OCR エンジンをもう一度保存して、モデルを確認してください。</value>
+  </data>
+  <data name="OcrEngine.LocalSourceRequired" xml:space="preserve">
+    <value>開発用インスタンスでは、--module-source で英語とロシア語のモデルがあるフォルダーを指定してください。</value>
+  </data>
   <data name="PreciseOcr.Title" xml:space="preserve">
     <value>高精度 OCR（PaddleOCR）</value>
   </data>

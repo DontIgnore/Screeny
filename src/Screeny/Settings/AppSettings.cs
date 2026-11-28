@@ -49,16 +49,18 @@ public sealed class AppSettings
     /// <summary>
     /// Check updates on GitHub Releases. Screenshots never sent: Screeny goes to network only for updates,
     /// on user request — for precise recognition module (this setting doesn't block its download) and when
-    /// user sends error/suggestion.
+    /// user prepares Tesseract language models or sends an error/suggestion.
     /// Default on; shown in settings and first-run wizard.
     /// </summary>
     public bool CheckForUpdates { get; set; } = true;
     /// <summary>
     /// Precise text recognition (PaddleOCR from downloadable module, <see cref="Modules.OcrModule"/>). Consent, not catalog feature:
-    /// default off, enabled only by explicit action — module download or settings checkbox.
+    /// default off, enabled by module download or by choosing PaddleOCR in settings.
     /// Works only if module of needed version installed (<see cref="Modules.PreciseOcrRules.IsActive"/>).
     /// </summary>
     public bool PreciseOcr { get; set; } = false;
+    /// <summary>Use Tesseract with downloaded English and Russian models for text mode.</summary>
+    public bool TesseractOcr { get; set; }
     /// <summary>
     /// First-run wizard version user has passed (0 — never). Wizard shown if
     /// value less than current wizard version; so appears in portable and after install.

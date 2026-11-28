@@ -23,13 +23,13 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <Button Content="{l:Loc Common.Cancel}" IsCancel="True" MinWidth="96" Click="OnCancel"/>
-          <Button Content="{l:Loc Common.Save}" IsDefault="True" MinWidth="112" Margin="8,0,0,0" Style="{StaticResource AccentButton}" Click="OnSave"/>
+          <Button x:Name="SaveButton" Content="{l:Loc Common.Save}" IsDefault="True" MinWidth="112" Margin="8,0,0,0" Style="{StaticResource AccentButton}" Click="OnSave"/>
         </StackPanel>
         <TextBlock x:Name="GeneralError" Style="{StaticResource ErrorText}" Margin="0,0,16,0" VerticalAlignment="Center"/>
       </DockPanel>
     </Border>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <ScrollViewer x:Name="SettingsForm" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="24,8,24,24">
       <!-- Language: first, so non-current-language readers find it -->
       <TextBlock Text="{l:Loc Language.Section}" Style="{StaticResource SectionLabel}"/>

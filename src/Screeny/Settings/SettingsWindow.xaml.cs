@@ -8,6 +8,8 @@ using Screeny.Features;
 using Screeny.Hotkeys;
 using Screeny.Localization;
 using Screeny.Logging;
+using Screeny.Ocr;
+using Screeny.Ocr.Tesseract;
 using Screeny.Themes;
 
 namespace Screeny.Settings;
@@ -30,9 +32,8 @@ public partial class SettingsWindow : ChromeWindow
     /// <param name="hotkeys">What actually works now: busy entries and fallback hotkey shown as tooltips.</param>
     /// <param name="printScreenReserved">PrintScreen taken by Windows system screen capture.</param>
     /// <param name="apply">Apply and save; returns error or null.</param>
-    /// <param name="preciseOcr">Precise recognition module; null — no block.</param>
-    public SettingsWindow(AppSettings current, HotkeyReport hotkeys, bool printScreenReserved, bool startupEnabled,
-        Func<AppSettings, SettingsApplyError?> apply, Modules.IPreciseOcrHost? preciseOcr = null)
+    internal SettingsWindow(AppSettings current, HotkeyReport hotkeys, bool printScreenReserved, bool startupEnabled,
+        Func<AppSettings, SettingsApplyError?> apply, Modules.IPreciseOcrHost? preciseOcr, TesseractModels models)
     {
         InitializeComponent();
         _apply = apply;
@@ -52,11 +53,10 @@ public partial class SettingsWindow : ChromeWindow
 
         _current = current;
         _features = new FeatureCheckList(FeaturesPanel, current.DisabledFeatures);
-        if (preciseOcr is not null)
-        {
-            _preciseOcr = new PreciseOcrPanel(preciseOcr, current.PreciseOcr);
-            _features.AddBelow(FeatureCatalog.Ocr, _preciseOcr.Root);
-        }
+        var paddle = preciseOcr is null ? null : new PreciseOcrPanel(preciseOcr);
+        _initialEngine = current.SelectedOcrEngine();
+        _ocrEngine = new OcrEnginePanel(_initialEngine, models, paddle);
+        _features.AddBelow(FeatureCatalog.Ocr, _ocrEngine.Root);
         _features.Changed += ShowFeatureFields;
         ShowFeatureFields();
         // Content scrolls, bottom buttons always visible: window not taller than 780 DIP and work area of its monitor
@@ -65,7 +65,11 @@ public partial class SettingsWindow : ChromeWindow
         // Update client App creates after windows from startup keys (--settings): version and state after window load.
         Loaded += (_, _) => InitAbout();
         Loc.Changed += OnLanguageChanged;
-        Closed += (_, _) => Loc.Changed -= OnLanguageChanged;
+        Closed += (_, _) =>
+        {
+            Loc.Changed -= OnLanguageChanged;
+            _prepareTesseract?.Cancel();
+        };
     }
 
     /// <summary>
@@ -76,7 +80,7 @@ public partial class SettingsWindow : ChromeWindow
     {
         LanguagePicker.Relabel(LanguageInput);
         ShowCurrentProblems(_report); // hotkey problem texts rebuilt in new language
-        _preciseOcr?.Refresh();
+        _ocrEngine.RefreshLanguage();
         ShowAboutStatus();
     }
 
@@ -91,10 +95,17 @@ public partial class SettingsWindow : ChromeWindow
 
     private readonly AppSettings _current;
     private readonly FeatureCheckList _features;
-    private readonly PreciseOcrPanel? _preciseOcr;
+    private readonly OcrEnginePanel _ocrEngine;
+    private OcrEngineChoice _initialEngine;
+    private CancellationTokenSource? _prepareTesseract;
 
-    /// <summary>Module downloaded and App already wrote consent to settings: “Use” checkbox per them.</summary>
-    public void RefreshPreciseOcr(bool use) => _preciseOcr?.SetUse(use);
+    internal void RefreshOcrEngine()
+    {
+        var live = _current.SelectedOcrEngine();
+        if (_ocrEngine.Selected == _initialEngine) _ocrEngine.Select(live);
+        _initialEngine = live;
+        _ocrEngine.Refresh();
+    }
 
     /// <summary>
     /// Wizard opened from here (“Check conflicts…”) applied its choice: hotkeys and “Check for updates” — from
@@ -131,7 +142,7 @@ public partial class SettingsWindow : ChromeWindow
         HistorySection.Visibility = CopyInput.Visibility = history ? Visibility.Visible : Visibility.Collapsed;
         StartupInput.Margin = new Thickness(0, history ? 12 : 0, 0, 0); // first checkbox of section — no top margin
         ExcludePinsInput.Visibility = _features.IsOn(FeatureCatalog.Pins) ? Visibility.Visible : Visibility.Collapsed;
-        if (_preciseOcr is not null) _preciseOcr.Root.Visibility = _features.IsOn(FeatureCatalog.Ocr) ? Visibility.Visible : Visibility.Collapsed;
+        _ocrEngine.Root.Visibility = _features.IsOn(FeatureCatalog.Ocr) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Entries not working now (busy, hook failed) and fallback hotkey — tooltips.</summary>
@@ -205,8 +216,9 @@ public partial class SettingsWindow : ChromeWindow
         if (dialog.ShowDialog(this) == true) FolderInput.Text = dialog.FolderName;
     }
 
-    private void OnSave(object sender, RoutedEventArgs e)
+    private async void OnSave(object sender, RoutedEventArgs e)
     {
+        if (_prepareTesseract is not null) return;
         ClearErrors();
         if (CollectHotkeys() is not { } hotkeys) return;
         // Hidden history fields not validated (error under them invisible) and saved as were — KeepHiddenSettings.
@@ -231,16 +243,30 @@ public partial class SettingsWindow : ChromeWindow
             SnapEnabled = SnapInput.IsChecked == true,
             CheckForUpdates = UpdatesInput.IsChecked == true,
             Language = LanguagePicker.Selected(LanguageInput),
-            PreciseOcr = _preciseOcr?.Use ?? _current.PreciseOcr,
             DisabledFeatures = FeatureGate.MergeDisabled(_current.DisabledFeatures, _features.Changes), // _current — live settings
         };
+        updated.SelectOcrEngine(_ocrEngine.Selected);
         FeatureGate.KeepHiddenSettings(updated, _current);
+        if (updated.IsFeatureOn(FeatureCatalog.Ocr) && updated.TesseractOcr && !await PrepareTesseractAsync()) return;
         if (_apply(updated) is { } error)
         {
             ShowError(error.Hotkey is { } b ? ErrorTargetFor(b) ?? GeneralError : GeneralError, error.Message);
             return;
         }
         Close();
+    }
+
+    private async Task<bool> PrepareTesseractAsync()
+    {
+        using var pending = new CancellationTokenSource();
+        _prepareTesseract = pending;
+        SaveButton.IsEnabled = SettingsForm.IsEnabled = false;
+        try { return await _ocrEngine.PrepareAsync(pending.Token) && !pending.IsCancellationRequested; }
+        finally
+        {
+            _prepareTesseract = null;
+            SaveButton.IsEnabled = SettingsForm.IsEnabled = true;
+        }
     }
 
     /// <summary>
