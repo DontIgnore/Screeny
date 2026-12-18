@@ -45,4 +45,26 @@ public class IdleMemoryTests
         memory.Stop();
         Assert.False(memory.IsPending);
     }
+
+    [Fact]
+    public void Requests_again_when_recognition_outlives_the_window()
+    {
+        var memory = new IdleMemory(() => false, () => { });
+        var recognition = new TaskCompletionSource();
+
+        var waiting = memory.RequestAfter(recognition.Task);
+        Assert.False(memory.IsPending);
+
+        recognition.SetException(new InvalidOperationException()); // failed recognition releases the screenshot too
+        Assert.True(waiting.IsCompletedSuccessfully);
+        Assert.True(memory.IsPending);
+    }
+
+    [Fact]
+    public void Finished_recognition_needs_no_second_request()
+    {
+        var memory = new IdleMemory(() => false, () => { });
+        Assert.True(memory.RequestAfter(Task.CompletedTask).IsCompleted);
+        Assert.False(memory.IsPending);
+    }
 }

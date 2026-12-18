@@ -111,7 +111,8 @@ public partial class App : Application, INotifyPropertyChanged
             // Test instance does not write to user history: own default folder.
             if (firstDevRun) Settings.HistoryFolder = SettingsStore.DevHistoryFolder();
             UpdateHistoryStore();
-            _idleMemory = new IdleMemory(isBusy: () => _capturing || _pendingOperations.Count > 0);
+            _idleMemory = new IdleMemory(isBusy: () =>
+                _capturing || _pendingOperations.Count > 0 || Windows.OfType<Window>().Any(w => w.IsActive));
 
             CaptureCommand = new RelayCommand(StartCapture);
             HistoryCommand = new RelayCommand(ShowHistory);
@@ -477,6 +478,7 @@ public partial class App : Application, INotifyPropertyChanged
         // Test instance never captures screen: only picture from --overlay-test.
         if (IsDev && Args.OverlayTest is null) { Notify("Dev instance never captures the screen: start it with --overlay-test <png>."); return; }
         _capturing = true;
+        _idleMemory?.Stop(); // the new overlay requests it again on close
         try
         {
             Screenshot shot;
@@ -496,12 +498,19 @@ public partial class App : Application, INotifyPropertyChanged
             var overlay = new OverlayWindow(shot, windows, Settings, dev, OcrRefiner) { TesseractModels = _tesseractModels };
             overlay.Completed += OnCaptureCompleted;
             overlay.DisplaysChanged += () => Notify(Loc.T("App.DisplaysChanged"));
-            overlay.Closed += (_, _) => { _capturing = false; SaveSettings(); _idleMemory?.Request(); }; // last color and thickness
+            overlay.Closed += (_, _) =>
+            {
+                _capturing = false;
+                SaveSettings(); // last color and thickness
+                _idleMemory?.Request();
+                _ = _idleMemory?.RequestAfter(overlay.Recognition);
+            };
             overlay.Show();
         }
         catch (Exception ex)
         {
             _capturing = false;
+            _idleMemory?.Request(); // the screen may already be captured
             Log.Error("Capture failed", ex);
             Notify(Loc.T("App.CaptureFailed"));
         }
