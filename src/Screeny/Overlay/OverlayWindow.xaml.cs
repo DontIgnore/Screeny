@@ -702,8 +702,11 @@ public partial class OverlayWindow : Window
             if (!_selection.HasSelection) return;
             EnterEditing();
         }
-        _ = EnterTextModeAsync();
+        Recognition = Task.WhenAll(Recognition, EnterTextModeAsync());
     }
+
+    /// <summary>OCR and code scans of text mode. They are not cancelled on close and hold the screenshot until they end.</summary>
+    public Task Recognition { get; private set; } = Task.CompletedTask;
 
     private async Task EnterTextModeAsync()
     {

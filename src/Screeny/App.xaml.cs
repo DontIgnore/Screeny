@@ -13,6 +13,7 @@ using Screeny.History;
 using Screeny.Hotkeys;
 using Screeny.Localization;
 using Screeny.Logging;
+using Screeny.Memory;
 using Screeny.Migration;
 using Screeny.Native;
 using Screeny.Ocr;
@@ -36,6 +37,7 @@ public partial class App : Application, INotifyPropertyChanged
     private TaskbarIcon? _tray;
     private HotkeyManager? _hotkeys;
     private bool _capturing;
+    private IdleMemory? _idleMemory;
     private readonly ImageSaveWorker _imageSaver = new();
     private readonly HashSet<Task> _pendingOperations = new();
     /// <summary>Number of last operation that wrote to clipboard: outdated OCR result does not overwrite it.</summary>
@@ -109,6 +111,8 @@ public partial class App : Application, INotifyPropertyChanged
             // Test instance does not write to user history: own default folder.
             if (firstDevRun) Settings.HistoryFolder = SettingsStore.DevHistoryFolder();
             UpdateHistoryStore();
+            _idleMemory = new IdleMemory(isBusy: () =>
+                _capturing || _pendingOperations.Count > 0 || Windows.OfType<Window>().Any(w => w.IsActive));
 
             CaptureCommand = new RelayCommand(StartCapture);
             HistoryCommand = new RelayCommand(ShowHistory);
@@ -126,6 +130,7 @@ public partial class App : Application, INotifyPropertyChanged
             OpenWindowsFromArgs();
             InitUpdates(); // App.Updates.cs
             CheckSetupWizardOnStartup(); // App.SetupWizard.cs
+            _idleMemory.Request(); // what startup needed once is not needed in the tray
         }
         catch (Exception ex)
         {
@@ -474,6 +479,7 @@ public partial class App : Application, INotifyPropertyChanged
         // Test instance never captures screen: only picture from --overlay-test.
         if (IsDev && Args.OverlayTest is null) { Notify("Dev instance never captures the screen: start it with --overlay-test <png>."); return; }
         _capturing = true;
+        _idleMemory?.Stop(); // the new overlay requests it again on close
         try
         {
             Screenshot shot;
@@ -493,12 +499,19 @@ public partial class App : Application, INotifyPropertyChanged
             var overlay = new OverlayWindow(shot, windows, Settings, dev, OcrRefiner) { TesseractModels = _tesseractModels };
             overlay.Completed += OnCaptureCompleted;
             overlay.DisplaysChanged += () => Notify(Loc.T("App.DisplaysChanged"));
-            overlay.Closed += (_, _) => { _capturing = false; SaveSettings(); }; // last color and thickness
+            overlay.Closed += (_, _) =>
+            {
+                _capturing = false;
+                SaveSettings(); // last color and thickness
+                _idleMemory?.Request();
+                _ = _idleMemory?.RequestAfter(overlay.Recognition);
+            };
             overlay.Show();
         }
         catch (Exception ex)
         {
             _capturing = false;
+            _idleMemory?.Request(); // the screen may already be captured
             Log.Error("Capture failed", ex);
             Notify(Loc.T("App.CaptureFailed"));
         }
@@ -631,7 +644,7 @@ public partial class App : Application, INotifyPropertyChanged
                 DevShowFirstCardActions = IsDev && Args.Scenario == "hover",
                 CanPin = Settings.ActionAllowed(CaptureAction.Pin),
             };
-            _historyWindow.Closed += (_, _) => _historyWindow = null;
+            _historyWindow.Closed += (_, _) => { _historyWindow = null; _idleMemory?.Request(); };
         }
         _historyWindow.Refresh();
         _historyWindow.Show();
@@ -657,7 +670,7 @@ public partial class App : Application, INotifyPropertyChanged
         var services = new EditorServices((image, json, original, path) => SaveImageAsync(image, json, null, original, path),
             PinAtCursor, ReserveClipboardWrite, IsCurrentClipboardWrite, TrackOperation, () => IsShuttingDown);
         var editor = new EditorWindow(session, Settings, services);
-        editor.Closed += (_, _) => SaveSettings(); // last color, thickness, stroke/fill
+        editor.Closed += (_, _) => { SaveSettings(); _idleMemory?.Request(); }; // last color, thickness, stroke/fill
         editor.Show();
         editor.Activate();
         return editor;
@@ -690,7 +703,7 @@ public partial class App : Application, INotifyPropertyChanged
     {
         if (!Settings.ActionAllowed(CaptureAction.Pin)) return;
         var pin = new PinWindow(image, screenRegion, Settings.ExcludePinsFromCapture);
-        pin.Closed += (_, _) => Pins.Remove(pin);
+        pin.Closed += (_, _) => { Pins.Remove(pin); _idleMemory?.Request(); };
         Pins.Add(pin);
         pin.Show();
     }
@@ -716,6 +729,7 @@ public partial class App : Application, INotifyPropertyChanged
     protected override void OnExit(ExitEventArgs e)
     {
         _stopListening.Set();
+        _idleMemory?.Stop();
         ThemeManager.Shutdown();
         foreach (var pin in Pins.ToList()) pin.Close();
         _historyWindow?.Close();
