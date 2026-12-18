@@ -168,7 +168,11 @@ public partial class ToolbarControl : UserControl
     }
 
     /// <summary>Eyedropper mode on — button pressed.</summary>
-    public void SetPipette(bool on) => PipetteButton.IsChecked = on;
+    public void SetPipette(bool on)
+    {
+        PipetteButton.IsChecked = on;
+        RefreshCompact();
+    }
 
     /// <summary>Decoration enabled — ✨ button pressed.</summary>
     public void SetBeautify(bool on)
@@ -240,7 +244,7 @@ public partial class ToolbarControl : UserControl
     private bool IsSlim => IsCompact && !_expanded;
 
     /// <summary>
-    /// Which buttons are visible. Slim panel also shows whatever is switched on (tool picked by key, frame, text mode):
+    /// Which buttons are visible. Slim panel also shows whatever is switched on (tool picked by key, eyedropper, frame, text mode):
     /// an active mode must not be invisible.
     /// </summary>
     private void ApplyLayout(AppSettings settings)
@@ -253,7 +257,7 @@ public partial class ToolbarControl : UserControl
         Show(ColorToggle, slim);
         ColorToggle.IsChecked = _colorsOpen;
         Show(ColorPanel, colors);
-        Show(PipetteButton, colors && settings.IsFeatureOn(FeatureCatalog.Pipette));
+        Show(PipetteButton, (colors || PipetteButton.IsChecked == true) && settings.IsFeatureOn(FeatureCatalog.Pipette));
         Show(ThicknessBox, colors);
         Show(ColorsSeparator, colors);
         Show(RedoButton, full);

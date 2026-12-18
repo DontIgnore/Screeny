@@ -1463,7 +1463,7 @@ Se eliminarán las capturas ({1}) sin pasar por la Papelera de reciclaje. No se 
     <value>Seleccionar y copiar al instante con</value>
   </data>
   <data name="Settings.QuickCopyNote" xml:space="preserve">
-    <value>Arrastra con este botón: el área se copia en cuanto lo sueltas, sin la barra de herramientas. Si eliges el izquierdo, el derecho abre la barra. Un clic derecho normal sigue retrocediendo un paso.</value>
+    <value>Arrastra con este botón: el área se copia en cuanto lo sueltas, sin la barra de herramientas. Un clic con el izquierdo, Mouse 4 o Mouse 5 copia la ventana entera. Si eliges el izquierdo, el derecho abre la barra. Un clic derecho normal sigue retrocediendo un paso.</value>
   </data>
   <data name="QuickCopy.Right" xml:space="preserve">
     <value>Botón derecho</value>

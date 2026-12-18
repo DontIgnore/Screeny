@@ -1463,7 +1463,7 @@ Screeny 将关闭。请重新启动并再次更新。</value>
     <value>选取并立即复制</value>
   </data>
   <data name="Settings.QuickCopyNote" xml:space="preserve">
-    <value>用此按键拖动：松开后立即复制所选区域，不显示工具栏。如果选择左键，则由右键打开工具栏。单击右键仍为返回上一步。</value>
+    <value>用此按键拖动：松开后立即复制所选区域，不显示工具栏。用左键、鼠标 4 或鼠标 5 单击会复制整个窗口。如果选择左键，则由右键打开工具栏。单击右键仍为返回上一步。</value>
   </data>
   <data name="QuickCopy.Right" xml:space="preserve">
     <value>右键</value>

@@ -1463,7 +1463,7 @@ Screeny を終了します。もう一度起動して、更新をやり直して
     <value>選択してすぐにコピー</value>
   </data>
   <data name="Settings.QuickCopyNote" xml:space="preserve">
-    <value>このボタンでドラッグして離すと、ツールバーを表示せずに範囲をコピーします。左ボタンを選ぶと、右ボタンでツールバーが開きます。通常の右クリックは、これまでどおり 1 つ前に戻ります。</value>
+    <value>このボタンでドラッグして離すと、ツールバーを表示せずに範囲をコピーします。左ボタン、マウス 4、マウス 5 のクリックではウィンドウ全体をコピーします。左ボタンを選ぶと、右ボタンでツールバーが開きます。通常の右クリックは、これまでどおり 1 つ前に戻ります。</value>
   </data>
   <data name="QuickCopy.Right" xml:space="preserve">
     <value>右ボタン</value>

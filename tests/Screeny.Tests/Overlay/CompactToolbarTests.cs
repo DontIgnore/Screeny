@@ -80,6 +80,10 @@ public class CompactToolbarTests
         var t = Create(compact: true);
         t.SetActiveTool(ToolKind.Blur); // by key
         Assert.Contains(ToolKind.Blur, Tools(t));
+        t.SetPipette(true);
+        Assert.True(Shown(t, "PipetteButton"));
+        t.SetPipette(false);
+        Assert.False(Shown(t, "PipetteButton"));
         t.SetBeautify(true);
         Assert.True(Shown(t, "BeautifyButton"));
         t.SetTextMode(true);

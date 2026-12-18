@@ -302,24 +302,25 @@ public partial class OverlayWindow : Window
         return true;
     }
 
-    private void FinishSelectionDrag(PixelPoint anchor)
+    private void FinishSelectionDrag(PixelPoint anchor, PixelPoint released)
     {
         var button = _dragButton;
-        bool dragged = _thresholdPassed;
+        var intent = QuickCopyRules.IntentOf(button, _settings.QuickCopyButton);
+        bool click = QuickCopyRules.IsClick(button, intent, _thresholdPassed, anchor, released, _map.DpiScale);
         _dragAnchor = null;
         _thresholdPassed = false;
         HideFrameGuides();
         ReleaseMouseCapture();
-        if (QuickCopyRules.IsStepBack(button, dragged, _selection.Rect, _map.DpiScale))
+        if (click && button == MouseButton.Right) // plain right click: step back, as always
         {
             _selection.Rect = default;
             RefreshSelectionVisuals();
             StepBack();
             return;
         }
-        if (!dragged) _selection.Rect = WindowFinder.PickTopmostAt(_windows, anchor)?.Rect ?? MonitorAt(anchor);
+        if (click) _selection.Rect = WindowFinder.PickTopmostAt(_windows, anchor)?.Rect ?? MonitorAt(anchor);
         if (!_selection.HasSelection) return;
-        if (QuickCopyRules.IntentOf(button, _settings.QuickCopyButton) == SelectionIntent.Copy) Complete(CaptureAction.CopyExplicit);
+        if (intent == SelectionIntent.Copy) Complete(CaptureAction.CopyExplicit);
         else EnterEditing();
     }
 
@@ -386,7 +387,7 @@ public partial class OverlayWindow : Window
             if (_mode == OverlayMode.Selecting) EnterEditing();
             return;
         }
-        if (_dragAnchor is { } a && _dragButton == MouseButton.Left) FinishSelectionDrag(a);
+        if (_dragAnchor is { } a && _dragButton == MouseButton.Left) FinishSelectionDrag(a, p);
     }
 
     private static bool IsPressed(MouseEventArgs e, MouseButton button) => MouseButtonState.Pressed == button switch
@@ -428,7 +429,7 @@ public partial class OverlayWindow : Window
         base.OnMouseUp(e);
         if (e.ChangedButton == MouseButton.Left || _dragButton != e.ChangedButton || _dragAnchor is not { } anchor) return;
         e.Handled = true;
-        FinishSelectionDrag(anchor);
+        FinishSelectionDrag(anchor, MousePixel(e));
     }
 
     protected override void OnMouseWheel(MouseWheelEventArgs e)

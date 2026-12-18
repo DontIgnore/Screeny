@@ -26,9 +26,14 @@ public static class QuickCopyRules
     };
 
     /// <summary>
-    /// Right button without a real drag steps back, as it always did. A hand that shakes during the click must not replace
-    /// the clipboard with a few pixels, so a very thin area counts as a click too.
+    /// Click or drag, by how far the pointer itself moved from press to release: the area may be thin on purpose or widened
+    /// by snapping. Copying replaces the clipboard and closes the overlay, and the right button also steps back, so both
+    /// forgive a shaky hand more than selecting for editing does (<paramref name="dragged"/> — its 3 px threshold).
     /// </summary>
-    public static bool IsStepBack(MouseButton button, bool dragged, PixelRect area, double dpiScale)
-        => button == MouseButton.Right && (!dragged || Math.Min(area.Width, area.Height) < 8 * dpiScale);
+    public static bool IsClick(MouseButton button, SelectionIntent intent, bool dragged, PixelPoint from, PixelPoint to, double dpiScale)
+    {
+        if (!dragged) return true;
+        if (button == MouseButton.Left && intent == SelectionIntent.Edit) return false;
+        return Math.Max(Math.Abs(to.X - from.X), Math.Abs(to.Y - from.Y)) < 8 * dpiScale;
+    }
 }

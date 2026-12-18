@@ -1463,7 +1463,7 @@ Replace it?</value>
     <value>Select and copy at once with</value>
   </data>
   <data name="Settings.QuickCopyNote" xml:space="preserve">
-    <value>Drag with this button: the area is copied as soon as you release it, without the toolbar. If you choose the left button, the right one opens the toolbar. A plain right click still goes one step back.</value>
+    <value>Drag with this button: the area is copied as soon as you release it, without the toolbar. A click with the left button, Mouse 4 or Mouse 5 copies the whole window. If you choose the left button, the right one opens the toolbar. A plain right click still goes one step back.</value>
   </data>
   <data name="QuickCopy.Right" xml:space="preserve">
     <value>Right button</value>

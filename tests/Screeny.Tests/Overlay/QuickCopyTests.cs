@@ -30,14 +30,17 @@ public class QuickCopyTests
     }
 
     [Theory]
-    [InlineData(MouseButton.Right, false, 300, 200, 1.0, true)]  // click
-    [InlineData(MouseButton.Right, true, 300, 200, 1.0, false)]
-    [InlineData(MouseButton.Right, true, 5, 4, 1.0, true)]       // shaky click
-    [InlineData(MouseButton.Right, true, 12, 12, 2.0, true)]     // the same on a 200% monitor
-    [InlineData(MouseButton.Left, false, 0, 0, 1.0, false)]      // left click takes the window
-    [InlineData(MouseButton.XButton1, false, 0, 0, 1.0, false)]
-    public void RightClickStepsBack(MouseButton button, bool dragged, int w, int h, double dpi, bool expected)
-        => Assert.Equal(expected, QuickCopyRules.IsStepBack(button, dragged, new PixelRect(10, 10, w, h), dpi));
+    [InlineData(MouseButton.Right, SelectionIntent.Copy, false, 2, 1, 1.0, true)]
+    [InlineData(MouseButton.Right, SelectionIntent.Copy, true, 5, 4, 1.0, true)]     // shaky click
+    [InlineData(MouseButton.Right, SelectionIntent.Copy, true, 12, 12, 2.0, true)]   // the same on a 200% monitor
+    [InlineData(MouseButton.Right, SelectionIntent.Copy, true, 600, 3, 2.0, false)]  // thin area is still an area
+    [InlineData(MouseButton.Right, SelectionIntent.Edit, true, 5, 4, 1.0, true)]
+    [InlineData(MouseButton.Left, SelectionIntent.Copy, true, -5, 4, 1.0, true)]
+    [InlineData(MouseButton.XButton1, SelectionIntent.Copy, true, 5, -7, 1.0, true)]
+    [InlineData(MouseButton.XButton1, SelectionIntent.Copy, true, 0, -9, 1.0, false)]
+    [InlineData(MouseButton.Left, SelectionIntent.Edit, true, 4, 4, 1.0, false)]     // selecting for editing: as before
+    public void ClickIsJudgedByPointerTravel(MouseButton button, SelectionIntent intent, bool dragged, int dx, int dy, double dpi, bool expected)
+        => Assert.Equal(expected, QuickCopyRules.IsClick(button, intent, dragged, new PixelPoint(100, 100), new PixelPoint(100 + dx, 100 + dy), dpi));
 
     [Fact]
     public void UnknownButtonFallsBackToRight()
