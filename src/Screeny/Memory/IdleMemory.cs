@@ -4,10 +4,10 @@ using System.Windows.Threading;
 namespace Screeny.Memory;
 
 /// <summary>
-/// Returns memory to Windows once the app is idle in the tray after a screenshot window closes. The frozen screen and its
-/// native WPF bitmaps and textures are freed only by garbage collection, and an idle app allocates nothing, so without
-/// this they stay for hours. The video driver keeps its own buffers even then, so unused pages are handed back to Windows
-/// as well. Runs after a pause, not on close: repeated screenshots don't pay for it.
+/// Returns memory to Windows once the app is idle in the tray: after startup and after a screenshot window closes. The
+/// frozen screen and its native WPF bitmaps and textures are freed only by garbage collection, and an idle app allocates
+/// nothing, so without this they stay for hours. The video driver keeps its own buffers even then, so unused pages are
+/// handed back to Windows as well. Runs after a pause, not on close: repeated screenshots don't pay for it.
 /// </summary>
 public sealed class IdleMemory
 {
@@ -30,7 +30,7 @@ public sealed class IdleMemory
 
     public bool IsPending => _timer.IsEnabled;
 
-    /// <summary>A heavy window closed. Repeated calls restart the pause.</summary>
+    /// <summary>Startup finished or a heavy window closed. Repeated calls restart the pause.</summary>
     public void Request()
     {
         _timer.Stop();

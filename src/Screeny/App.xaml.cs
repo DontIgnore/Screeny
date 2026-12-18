@@ -130,6 +130,7 @@ public partial class App : Application, INotifyPropertyChanged
             OpenWindowsFromArgs();
             InitUpdates(); // App.Updates.cs
             CheckSetupWizardOnStartup(); // App.SetupWizard.cs
+            _idleMemory.Request(); // what startup needed once is not needed in the tray
         }
         catch (Exception ex)
         {
