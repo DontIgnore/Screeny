@@ -350,7 +350,7 @@ public partial class OverlayWindow : Window
             RefreshSelectionVisuals();
             return;
         }
-        if (_dragAnchor is { } a && IsPressed(e, _dragButton))
+        if (_dragAnchor is { } a && IsPressed(_dragButton))
         {
             if (_thresholdPassed || Math.Abs(p.X - a.X) >= DragThreshold || Math.Abs(p.Y - a.Y) >= DragThreshold)
             {
@@ -390,12 +390,12 @@ public partial class OverlayWindow : Window
         if (_dragAnchor is { } a && _dragButton == MouseButton.Left) FinishSelectionDrag(a, p);
     }
 
-    private static bool IsPressed(MouseEventArgs e, MouseButton button) => MouseButtonState.Pressed == button switch
+    private static bool IsPressed(MouseButton button) => MouseButtonState.Pressed == button switch
     {
-        MouseButton.Right => e.RightButton,
-        MouseButton.XButton1 => e.XButton1,
-        MouseButton.XButton2 => e.XButton2,
-        _ => e.LeftButton,
+        MouseButton.Right => Mouse.RightButton,
+        MouseButton.XButton1 => Mouse.XButton1,
+        MouseButton.XButton2 => Mouse.XButton2,
+        _ => Mouse.LeftButton,
     };
 
     /// <summary>Mouse capture lost not by our will (Alt+Tab, popup window etc.) — gesture aborted entirely.</summary>
