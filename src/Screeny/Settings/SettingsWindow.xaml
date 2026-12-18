@@ -91,6 +91,10 @@
 
       <!-- Behavior -->
       <TextBlock Text="{l:Loc Settings.SectionBehavior}" Style="{StaticResource SectionLabel}" Margin="0,28,0,10"/>
+      <TextBlock Text="{l:Loc Settings.QuickCopy}" Style="{StaticResource FieldLabel}"/>
+      <ComboBox x:Name="QuickCopyInput" Width="260" HorizontalAlignment="Left" AutomationProperties.Name="{l:Loc Settings.QuickCopy}"/>
+      <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,14" TextWrapping="Wrap" LineHeight="17"
+                 Text="{l:Loc Settings.QuickCopyNote}"/>
       <CheckBox x:Name="CopyInput" Content="{l:Loc Settings.EnterCopies}"/>
       <CheckBox x:Name="StartupInput" Margin="0,12,0,0" Content="{l:Loc Settings.StartWithWindows}"/>
       <CheckBox x:Name="ExcludePinsInput" Margin="0,12,0,0" Content="{l:Loc Settings.ExcludePins}"/>
@@ -100,6 +104,13 @@
       <CheckBox x:Name="UpdatesInput" Margin="0,12,0,0" Content="{l:Loc Common.CheckUpdatesBox}"/>
       <TextBlock Style="{StaticResource Caption}" Margin="28,4,0,0" TextWrapping="Wrap" LineHeight="17"
                  Text="{l:Loc Common.PrivacyNote}"/>
+
+      <!-- Appearance -->
+      <TextBlock Text="{l:Loc Settings.SectionAppearance}" Style="{StaticResource SectionLabel}" Margin="0,28,0,10"/>
+      <CheckBox x:Name="CompactInput" Content="{l:Loc Settings.CompactToolbar}"/>
+      <TextBlock Style="{StaticResource Caption}" Margin="28,4,0,0" TextWrapping="Wrap" LineHeight="17"
+                 Text="{l:Loc Settings.CompactToolbarNote}"/>
+      <CheckBox x:Name="AccentInput" Margin="0,12,0,0" Content="{l:Loc Settings.WindowsAccent}"/>
 
       <!-- About: version, manual update check (same as tray menu; runs even without checkbox above) and links -->
       <TextBlock Text="{l:Loc Settings.SectionAbout}" Style="{StaticResource SectionLabel}" Margin="0,28,0,10"/>

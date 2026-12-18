@@ -47,6 +47,7 @@ public partial class OverlayWindow : Window
     private DispatcherTimer? _badgeTimer;
     private CoordinateMapper _map;
     private PixelPoint? _dragAnchor;   // start dragging new selection
+    private MouseButton _dragButton;    // button holding the selection gesture
     private bool _thresholdPassed;     // dragging new selection moved beyond click threshold
     private bool _draggingHandle;
     private OverlayMode _mode = OverlayMode.Selecting;
@@ -110,6 +111,12 @@ public partial class OverlayWindow : Window
         };
         Toolbar.TextModeRequested += ToggleTextMode;
         Toolbar.CancelRequested += Cancel;
+        Toolbar.LayoutChanged += () =>
+        {
+            if (Toolbar.Visibility != Visibility.Visible || !_selection.HasSelection) return;
+            Toolbar.UpdateLayout(); // options open at a button that may have just appeared
+            PositionToolbar();
+        };
 
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         SourceInitialized += (_, _) => PlaceOverVirtualScreen();
@@ -244,6 +251,7 @@ public partial class OverlayWindow : Window
         base.OnMouseLeftButtonDown(e);
         if (IsFromHud(e.OriginalSource)) return;
         if (_textMode) { e.Handled = true; TextMouseDown(e); return; }
+        if (_dragAnchor is not null) { e.Handled = true; ResetInteraction(); return; } // second button cancels the selection
         CommitTextEdit();
         var p = MousePixel(e);
         e.Handled = true;
@@ -273,10 +281,46 @@ public partial class OverlayWindow : Window
         }
 
         if (_selection.HasSelection && handle != Handle.None) { StartHandleDrag(handle, p); return; }
+        StartSelectionDrag(MouseButton.Left, p);
+    }
+
+    private void StartSelectionDrag(MouseButton button, PixelPoint p)
+    {
+        _dragButton = button;
         _dragAnchor = p;
         _thresholdPassed = false;
         BeginFrameGesture();
         CaptureMouse();
+    }
+
+    /// <summary>Other buttons select only from scratch: over a ready selection the right one steps back, as before.</summary>
+    private bool TryStartExtraButtonDrag(MouseButtonEventArgs e)
+    {
+        if (_mode != OverlayMode.Selecting || _closing || _textMode || HasGesture || _selection.HasSelection || _editor.PipetteOn || _editor.IsTextEditing) return false;
+        if (QuickCopyRules.IntentOf(e.ChangedButton, _settings.QuickCopyButton) == SelectionIntent.None) return false;
+        StartSelectionDrag(e.ChangedButton, MousePixel(e));
+        return true;
+    }
+
+    private void FinishSelectionDrag(PixelPoint anchor)
+    {
+        var button = _dragButton;
+        bool dragged = _thresholdPassed;
+        _dragAnchor = null;
+        _thresholdPassed = false;
+        HideFrameGuides();
+        ReleaseMouseCapture();
+        if (QuickCopyRules.IsStepBack(button, dragged, _selection.Rect, _map.DpiScale))
+        {
+            _selection.Rect = default;
+            RefreshSelectionVisuals();
+            StepBack();
+            return;
+        }
+        if (!dragged) _selection.Rect = WindowFinder.PickTopmostAt(_windows, anchor)?.Rect ?? MonitorAt(anchor);
+        if (!_selection.HasSelection) return;
+        if (QuickCopyRules.IntentOf(button, _settings.QuickCopyButton) == SelectionIntent.Copy) Complete(CaptureAction.CopyExplicit);
+        else EnterEditing();
     }
 
     private void StartHandleDrag(Handle handle, PixelPoint p)
@@ -305,7 +349,7 @@ public partial class OverlayWindow : Window
             RefreshSelectionVisuals();
             return;
         }
-        if (_dragAnchor is { } a && e.LeftButton == MouseButtonState.Pressed)
+        if (_dragAnchor is { } a && IsPressed(e, _dragButton))
         {
             if (_thresholdPassed || Math.Abs(p.X - a.X) >= DragThreshold || Math.Abs(p.Y - a.Y) >= DragThreshold)
             {
@@ -342,17 +386,16 @@ public partial class OverlayWindow : Window
             if (_mode == OverlayMode.Selecting) EnterEditing();
             return;
         }
-        if (_dragAnchor is { } a)
-        {
-            bool isClick = !_thresholdPassed;
-            _dragAnchor = null;
-            _thresholdPassed = false;
-            HideFrameGuides();
-            ReleaseMouseCapture();
-            if (isClick) _selection.Rect = WindowFinder.PickTopmostAt(_windows, a)?.Rect ?? MonitorAt(a);
-            if (_selection.HasSelection) EnterEditing();
-        }
+        if (_dragAnchor is { } a && _dragButton == MouseButton.Left) FinishSelectionDrag(a);
     }
+
+    private static bool IsPressed(MouseEventArgs e, MouseButton button) => MouseButtonState.Pressed == button switch
+    {
+        MouseButton.Right => e.RightButton,
+        MouseButton.XButton1 => e.XButton1,
+        MouseButton.XButton2 => e.XButton2,
+        _ => e.LeftButton,
+    };
 
     /// <summary>Mouse capture lost not by our will (Alt+Tab, popup window etc.) — gesture aborted entirely.</summary>
     protected override void OnLostMouseCapture(MouseEventArgs e)
@@ -368,7 +411,24 @@ public partial class OverlayWindow : Window
         base.OnMouseRightButtonDown(e);
         e.Handled = true;
         if (IsFromHud(e.OriginalSource)) return;
-        StepBack();
+        if (!TryStartExtraButtonDrag(e)) StepBack();
+    }
+
+    /// <summary>Mouse 4 and Mouse 5.</summary>
+    protected override void OnMouseDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (e.ChangedButton is not (MouseButton.XButton1 or MouseButton.XButton2) || IsFromHud(e.OriginalSource)) return;
+        e.Handled = true;
+        TryStartExtraButtonDrag(e);
+    }
+
+    protected override void OnMouseUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (e.ChangedButton == MouseButton.Left || _dragButton != e.ChangedButton || _dragAnchor is not { } anchor) return;
+        e.Handled = true;
+        FinishSelectionDrag(anchor);
     }
 
     protected override void OnMouseWheel(MouseWheelEventArgs e)

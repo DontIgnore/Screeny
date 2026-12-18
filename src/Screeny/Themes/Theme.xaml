@@ -125,17 +125,17 @@
 
   <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
     <Setter Property="Foreground" Value="{StaticResource Brush.OnAccent}"/>
-    <Setter Property="Background" Value="{StaticResource Brush.Accent}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Background" Value="{StaticResource Brush.AccentHover}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.AccentHover}"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.AccentHover}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentHover}"/>
       </Trigger>
       <Trigger Property="IsPressed" Value="True">
-        <Setter Property="Background" Value="{StaticResource Brush.AccentPressed}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.AccentPressed}"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.AccentPressed}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentPressed}"/>
       </Trigger>
     </Style.Triggers>
   </Style>
@@ -238,7 +238,7 @@
     <Setter Property="FontSize" Value="13"/>
     <Setter Property="Foreground" Value="{DynamicResource Brush.Ink}"/>
     <Setter Property="CaretBrush" Value="{DynamicResource Brush.Ink}"/>
-    <Setter Property="SelectionBrush" Value="{StaticResource Brush.Accent}"/>
+    <Setter Property="SelectionBrush" Value="{DynamicResource Brush.Accent}"/>
     <Setter Property="SelectionOpacity" Value="0.4"/>
     <Setter Property="Background" Value="{DynamicResource Brush.Card}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Stroke}"/>
@@ -259,7 +259,7 @@
                             HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
             </Border>
             <!-- Focus: 2 px accent ring over stroke, so text doesn't shift -->
-            <Border x:Name="Focus" BorderBrush="{StaticResource Brush.Accent}" BorderThickness="2" CornerRadius="8"
+            <Border x:Name="Focus" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="2" CornerRadius="8"
                     Visibility="Collapsed" IsHitTestVisible="False"/>
           </Grid>
           <ControlTemplate.Triggers>
@@ -306,8 +306,8 @@
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Ink50}"/></Trigger>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Box" Property="Background" Value="{StaticResource Brush.Accent}"/>
-              <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Brush.Accent}"/>
+              <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.Accent}"/>
+              <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
               <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
             </Trigger>
             <MultiTrigger>
@@ -315,8 +315,8 @@
                 <Condition Property="IsChecked" Value="True"/>
                 <Condition Property="IsMouseOver" Value="True"/>
               </MultiTrigger.Conditions>
-              <Setter TargetName="Box" Property="Background" Value="{StaticResource Brush.AccentHover}"/>
-              <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Brush.AccentHover}"/>
+              <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.AccentHover}"/>
+              <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.AccentHover}"/>
             </MultiTrigger>
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
           </ControlTemplate.Triggers>

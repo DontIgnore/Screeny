@@ -39,6 +39,9 @@ public partial class ToolbarControl : UserControl
         (ToolKind.Ruler, "", "Tool.Ruler", Key.OemPlus, "="),
     ];
 
+    /// <summary>Tools of the compact panel (<see cref="AppSettings.CompactToolbar"/>); the rest open with “…” and by their keys.</summary>
+    public static readonly ToolKind[] CompactTools = [ToolKind.Rect, ToolKind.Arrow, ToolKind.Pen, ToolKind.Text, ToolKind.Pixelate];
+
     private readonly Dictionary<ToolKind, ToggleButton> _toolButtons = new();
     private readonly List<(Color Color, Border Swatch)> _swatches = new();
 
@@ -59,6 +62,8 @@ public partial class ToolbarControl : UserControl
     /// <summary>✨ button (B key): enable or disable decoration.</summary>
     public event Action? BeautifyRequested;
     public event Action<int>? ThicknessChanged;
+    /// <summary>Compact panel shows other buttons now: its width changed.</summary>
+    public event Action? LayoutChanged;
 
     public ToolbarControl()
     {
@@ -81,7 +86,13 @@ public partial class ToolbarControl : UserControl
             // Plain Unicode symbols of Segoe Fluent Icons are “intercepted” by empty glyph — take from Segoe UI Symbol.
             if (t.Glyph[0] < '') { button.FontFamily = new FontFamily("Segoe UI Symbol"); button.FontSize = 16; }
             var kind = t.Kind;
-            button.Click += (_, _) => { SetActiveTool(kind); ToolChanged?.Invoke(kind); };
+            button.Click += (_, _) =>
+            {
+                // Compact panel has no Select button: a click on the active tool puts it away.
+                var picked = IsSlim && CurrentTool == kind ? ToolKind.Select : kind;
+                SetActiveTool(picked);
+                ToolChanged?.Invoke(picked);
+            };
             _toolButtons[kind] = button;
             ToolPanel.Children.Add(button);
         }
@@ -136,6 +147,7 @@ public partial class ToolbarControl : UserControl
     {
         CurrentTool = kind;
         foreach (var (k, b) in _toolButtons) b.IsChecked = k == kind;
+        RefreshCompact();
     }
 
     private static readonly Brush SwatchRing = CreateFrozen(Color.FromArgb(0x50, 0xFF, 0xFF, 0xFF));
@@ -145,7 +157,7 @@ public partial class ToolbarControl : UserControl
     {
         CurrentColor = color;
         MarkSwatch(color);
-        ThicknessDot.Fill = new SolidColorBrush(color);
+        ThicknessDot.Fill = ColorDot.Fill = new SolidColorBrush(color);
     }
 
     /// <summary>Highlight color on palette without changing main (active swatch of strip — fill or background). null — nothing.</summary>
@@ -159,7 +171,11 @@ public partial class ToolbarControl : UserControl
     public void SetPipette(bool on) => PipetteButton.IsChecked = on;
 
     /// <summary>Decoration enabled — ✨ button pressed.</summary>
-    public void SetBeautify(bool on) => BeautifyButton.IsChecked = on;
+    public void SetBeautify(bool on)
+    {
+        BeautifyButton.IsChecked = on;
+        RefreshCompact();
+    }
 
     private static SolidColorBrush CreateFrozen(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
@@ -189,7 +205,7 @@ public partial class ToolbarControl : UserControl
     private void ApplyDrawingAvailability()
     {
         bool off = _textMode || _drawingDisabled;
-        ToolPanel.IsEnabled = ColorPanel.IsEnabled = ThicknessBox.IsEnabled = PipetteButton.IsEnabled = !off;
+        ToolPanel.IsEnabled = ColorPanel.IsEnabled = ColorToggle.IsEnabled = ThicknessBox.IsEnabled = PipetteButton.IsEnabled = !off;
         ToolPanel.Opacity = ColorPanel.Opacity = ThicknessBox.Opacity = off ? 0.35 : 1;
         SetUndoState(_canUndo, _canRedo);
     }
@@ -211,14 +227,65 @@ public partial class ToolbarControl : UserControl
     /// </summary>
     public void ApplyFeatures(AppSettings settings)
     {
-        static void Show(UIElement element, bool on) => element.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
-        Show(OcrButton, settings.IsFeatureOn(FeatureCatalog.Ocr) && !_forEditor);
-        Show(PinButton, settings.ActionAllowed(CaptureAction.Pin));
-        Show(BeautifyButton, settings.IsFeatureOn(FeatureCatalog.Beautify));
-        Show(PipetteButton, settings.IsFeatureOn(FeatureCatalog.Pipette));
-        foreach (var (kind, button) in _toolButtons) Show(button, settings.ToolAllowed(kind));
         _settings = settings;
+        ApplyLayout(settings);
         ApplyTexts();
+    }
+
+    private bool _expanded, _colorsOpen;
+
+    /// <summary>Compact panel is on. Editor window has room for the full one.</summary>
+    private bool IsCompact => _settings?.CompactToolbar == true && !_forEditor;
+    /// <summary>Compact panel not expanded with “…”.</summary>
+    private bool IsSlim => IsCompact && !_expanded;
+
+    /// <summary>
+    /// Which buttons are visible. Slim panel also shows whatever is switched on (tool picked by key, frame, text mode):
+    /// an active mode must not be invisible.
+    /// </summary>
+    private void ApplyLayout(AppSettings settings)
+    {
+        static void Show(UIElement element, bool on) => element.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        bool slim = IsSlim, full = !slim, colors = full || _colorsOpen;
+        foreach (var (kind, button) in _toolButtons)
+            Show(button, settings.ToolAllowed(kind) && (full || CompactTools.Contains(kind) || (kind == CurrentTool && kind != ToolKind.Select)));
+        Show(ToolsSeparator, full);
+        Show(ColorToggle, slim);
+        ColorToggle.IsChecked = _colorsOpen;
+        Show(ColorPanel, colors);
+        Show(PipetteButton, colors && settings.IsFeatureOn(FeatureCatalog.Pipette));
+        Show(ThicknessBox, colors);
+        Show(ColorsSeparator, colors);
+        Show(RedoButton, full);
+        Show(MoreButton, IsCompact);
+        MoreButton.IsChecked = _expanded;
+        Show(BeautifyButton, settings.IsFeatureOn(FeatureCatalog.Beautify) && (full || BeautifyButton.IsChecked == true));
+        Show(OcrButton, settings.IsFeatureOn(FeatureCatalog.Ocr) && !_forEditor && (full || _textMode));
+        Show(PinButton, settings.ActionAllowed(CaptureAction.Pin) && full);
+        Show(CancelButton, full);
+        bool label = full || _textMode; // in text mode the button copies text: say so
+        Show(CopyLabel, label);
+        CopyIcon.Margin = new Thickness(0, 0, label ? 6 : 0, 0);
+    }
+
+    private void RefreshCompact()
+    {
+        if (!IsCompact) return;
+        ApplyLayout(_settings!);
+        LayoutChanged?.Invoke();
+    }
+
+    private void OnMore(object sender, RoutedEventArgs e)
+    {
+        _expanded = !_expanded;
+        _colorsOpen = false;
+        RefreshCompact();
+    }
+
+    private void OnColorToggle(object sender, RoutedEventArgs e)
+    {
+        _colorsOpen = !_colorsOpen;
+        RefreshCompact();
     }
 
     private bool _forEditor;
@@ -233,6 +300,7 @@ public partial class ToolbarControl : UserControl
         OcrButton.IsChecked = on;
         ApplyDrawingAvailability();
         ApplyTexts();
+        RefreshCompact();
     }
 
     private void OnThicknessWheel(object sender, MouseWheelEventArgs e)

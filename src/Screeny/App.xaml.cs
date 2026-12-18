@@ -105,6 +105,7 @@ public partial class App : Application, INotifyPropertyChanged
             if (IsDev && WindowFit.ParseWorkArea(Environment.GetEnvironmentVariable("SCREENY_DEV_WORKAREA")) is { } work) ChromeWindow.DevWorkAreaOverride = work;
             bool firstDevRun = IsDev && !File.Exists(SettingsStore.FilePath);
             Settings = SettingsStore.Load();
+            AccentManager.Initialize(this, Settings.WindowsAccent);
             Loc.Apply(Settings.Language);
             ApplyLanguageFonts();
             Loc.Changed += OnLanguageChanged;
@@ -335,6 +336,10 @@ public partial class App : Application, INotifyPropertyChanged
         Settings.HistoryFolder = updated.HistoryFolder;
         Settings.HistoryLimit = updated.HistoryLimit;
         Settings.CopyOnCapture = updated.CopyOnCapture;
+        Settings.QuickCopyButton = updated.QuickCopyButton;
+        Settings.CompactToolbar = updated.CompactToolbar;
+        Settings.WindowsAccent = updated.WindowsAccent;
+        AccentManager.Use(this, Settings.WindowsAccent);
         Settings.StartWithWindows = updated.StartWithWindows;
         Settings.ExcludePinsFromCapture = updated.ExcludePinsFromCapture;
         Settings.KeepOriginals = updated.KeepOriginals;
@@ -731,6 +736,7 @@ public partial class App : Application, INotifyPropertyChanged
         _stopListening.Set();
         _idleMemory?.Stop();
         ThemeManager.Shutdown();
+        AccentManager.Shutdown();
         foreach (var pin in Pins.ToList()) pin.Close();
         _historyWindow?.Close();
         _settingsWindow?.Close();

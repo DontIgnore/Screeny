@@ -1459,4 +1459,43 @@ Replace it?</value>
   <data name="Feedback.DiagLog" xml:space="preserve">
     <value>Screeny's log, last {0} lines (user name replaced):</value>
   </data>
+  <data name="Settings.QuickCopy" xml:space="preserve">
+    <value>Select and copy at once with</value>
+  </data>
+  <data name="Settings.QuickCopyNote" xml:space="preserve">
+    <value>Drag with this button: the area is copied as soon as you release it, without the toolbar. If you choose the left button, the right one opens the toolbar. A plain right click still goes one step back.</value>
+  </data>
+  <data name="QuickCopy.Right" xml:space="preserve">
+    <value>Right button</value>
+  </data>
+  <data name="QuickCopy.Left" xml:space="preserve">
+    <value>Left button</value>
+  </data>
+  <data name="QuickCopy.Mouse4" xml:space="preserve">
+    <value>Mouse 4 (back)</value>
+  </data>
+  <data name="QuickCopy.Mouse5" xml:space="preserve">
+    <value>Mouse 5 (forward)</value>
+  </data>
+  <data name="QuickCopy.Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Settings.SectionAppearance" xml:space="preserve">
+    <value>APPEARANCE</value>
+  </data>
+  <data name="Settings.CompactToolbar" xml:space="preserve">
+    <value>Compact toolbar</value>
+  </data>
+  <data name="Settings.CompactToolbarNote" xml:space="preserve">
+    <value>Shows the most used tools. The rest are behind “…”, and all tool keys still work.</value>
+  </data>
+  <data name="Settings.WindowsAccent" xml:space="preserve">
+    <value>Use the Windows accent color</value>
+  </data>
+  <data name="Toolbar.Color" xml:space="preserve">
+    <value>Color and thickness</value>
+  </data>
+  <data name="Toolbar.More" xml:space="preserve">
+    <value>All tools</value>
+  </data>
 </root>

@@ -1459,4 +1459,43 @@ Screeny を終了します。もう一度起動して、更新をやり直して
   <data name="Feedback.DiagLog" xml:space="preserve">
     <value>Screeny のログ (最後の {0} 行、ユーザー名は置き換え済み):</value>
   </data>
+  <data name="Settings.QuickCopy" xml:space="preserve">
+    <value>選択してすぐにコピー</value>
+  </data>
+  <data name="Settings.QuickCopyNote" xml:space="preserve">
+    <value>このボタンでドラッグして離すと、ツールバーを表示せずに範囲をコピーします。左ボタンを選ぶと、右ボタンでツールバーが開きます。通常の右クリックは、これまでどおり 1 つ前に戻ります。</value>
+  </data>
+  <data name="QuickCopy.Right" xml:space="preserve">
+    <value>右ボタン</value>
+  </data>
+  <data name="QuickCopy.Left" xml:space="preserve">
+    <value>左ボタン</value>
+  </data>
+  <data name="QuickCopy.Mouse4" xml:space="preserve">
+    <value>マウス 4（戻る）</value>
+  </data>
+  <data name="QuickCopy.Mouse5" xml:space="preserve">
+    <value>マウス 5（進む）</value>
+  </data>
+  <data name="QuickCopy.Off" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="Settings.SectionAppearance" xml:space="preserve">
+    <value>外観</value>
+  </data>
+  <data name="Settings.CompactToolbar" xml:space="preserve">
+    <value>コンパクトなツールバー</value>
+  </data>
+  <data name="Settings.CompactToolbarNote" xml:space="preserve">
+    <value>よく使うツールだけを表示します。ほかのツールは「…」の中にあり、ツールのキーはすべて使えます。</value>
+  </data>
+  <data name="Settings.WindowsAccent" xml:space="preserve">
+    <value>Windows のアクセント カラーを使う</value>
+  </data>
+  <data name="Toolbar.Color" xml:space="preserve">
+    <value>色と太さ</value>
+  </data>
+  <data name="Toolbar.More" xml:space="preserve">
+    <value>すべてのツール</value>
+  </data>
 </root>

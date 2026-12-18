@@ -5,6 +5,7 @@ using Screeny.Features;
 using Screeny.Hotkeys;
 using Screeny.Localization;
 using Screeny.Logging;
+using Screeny.Overlay;
 
 namespace Screeny.Settings;
 
@@ -31,6 +32,12 @@ public sealed class AppSettings
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Screeny", "History");
     public int HistoryLimit { get; set; } = 50;
     public bool CopyOnCapture { get; set; } = true;
+    /// <summary>Mouse button that selects an area and copies it at once, without the panel.</summary>
+    public QuickCopyButton QuickCopyButton { get; set; } = QuickCopyButton.Right;
+    /// <summary>Short overlay panel: common tools only, the rest behind “…”. The editor window keeps the full one.</summary>
+    public bool CompactToolbar { get; set; } = false;
+    /// <summary>Windows accent color instead of Screeny blue.</summary>
+    public bool WindowsAccent { get; set; } = false;
     public bool StartWithWindows { get; set; } = false;
     public string LastColor { get; set; } = "#FF3B30";
     public int LastThickness { get; set; } = 3;
@@ -128,6 +135,7 @@ public sealed class AppSettings
         HistoryLimit = Math.Clamp(HistoryLimit, MinHistoryLimit, MaxHistoryLimit);
         LastThickness = Math.Clamp(LastThickness, MinThickness, MaxThickness);
         LastFillOpacity = Math.Clamp(LastFillOpacity, MinFillOpacity, MaxFillOpacity);
+        if (!Enum.IsDefined(QuickCopyButton)) QuickCopyButton = d.QuickCopyButton;
         if (!Enum.IsDefined(LastArrowStyle)) LastArrowStyle = d.LastArrowStyle;
         if (!Enum.IsDefined(LastTextAlign)) LastTextAlign = d.LastTextAlign;
         if (!LastStrokeEnabled && !LastFillEnabled) LastStrokeEnabled = true; // invisible shape

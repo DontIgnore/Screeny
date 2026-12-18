@@ -30,7 +30,7 @@
                 <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Padding="0,0,2,0"
                               HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"/>
               </Border>
-              <Border x:Name="Focus" BorderBrush="{StaticResource Brush.Accent}" BorderThickness="2" CornerRadius="8"
+              <Border x:Name="Focus" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="2" CornerRadius="8"
                       Visibility="Collapsed" IsHitTestVisible="False"/>
             </Grid>
             <ControlTemplate.Triggers>
@@ -115,7 +115,7 @@
         <StackPanel x:Name="SendingPanel" Margin="0,16,0,0" Visibility="Collapsed">
           <Border Height="3" CornerRadius="1.5" Background="{DynamicResource Brush.Ink10}" ClipToBounds="True">
             <Canvas x:Name="ProgressTrack" ClipToBounds="True">
-              <Rectangle x:Name="ProgressBar" Width="96" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource Brush.Accent}"/>
+              <Rectangle x:Name="ProgressBar" Width="96" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource Brush.Accent}"/>
             </Canvas>
           </Border>
           <TextBlock Text="{l:Loc Feedback.Sending}" Style="{StaticResource Caption}" Margin="0,8,0,0"/>
@@ -129,7 +129,7 @@
 
         <!-- Success -->
         <StackPanel x:Name="SuccessPanel" Margin="0,20,0,4" Visibility="Collapsed">
-          <Border Width="40" Height="40" CornerRadius="20" Background="{StaticResource Brush.Accent}" HorizontalAlignment="Left">
+          <Border Width="40" Height="40" CornerRadius="20" Background="{DynamicResource Brush.Accent}" HorizontalAlignment="Left">
             <Path Data="M 11,20.5 L 17.5,27 L 29,14" Stroke="{StaticResource Brush.OnAccent}" StrokeThickness="2.6"
                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
           </Border>
