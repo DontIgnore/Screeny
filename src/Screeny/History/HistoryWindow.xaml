@@ -85,10 +85,10 @@
                       </Setter>
                     </Trigger>
                     <Trigger Property="IsSelected" Value="True">
-                      <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource Brush.Accent}"/>
+                      <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
                     </Trigger>
                     <Trigger Property="IsKeyboardFocused" Value="True">
-                      <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource Brush.Accent}"/>
+                      <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
                       <Setter TargetName="Card" Property="BorderThickness" Value="2"/>
                       <Setter TargetName="Card" Property="Padding" Value="7"/>
                     </Trigger>
@@ -119,7 +119,7 @@
                   </StackPanel>
                 </Border>
                 <Border CornerRadius="6" Padding="10,4" HorizontalAlignment="Center" VerticalAlignment="Center"
-                        Background="{StaticResource Brush.Accent}">
+                        Background="{DynamicResource Brush.Accent}">
                   <Border.Style>
                     <Style TargetType="Border">
                       <Style.Triggers>

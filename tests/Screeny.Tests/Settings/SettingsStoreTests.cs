@@ -48,6 +48,9 @@ public class SettingsStoreTests : IDisposable
             HistoryFolder = Path.Combine(_dir, "MyHistory"),
             HistoryLimit = 10,
             CopyOnCapture = false,
+            QuickCopyButton = Screeny.Overlay.QuickCopyButton.Mouse4,
+            CompactToolbar = true,
+            WindowsAccent = true,
             StartWithWindows = true,
             LastColor = "#00FF00",
             LastThickness = 7,
@@ -76,7 +79,7 @@ public class SettingsStoreTests : IDisposable
         };
         var defaults = new AppSettings();
         var props = typeof(AppSettings).GetProperties();
-        Assert.Equal(30, props.Length); // new field — add here
+        Assert.Equal(33, props.Length); // new field — add here
         // Each field actually validated; saved file format version always current.
         foreach (var p in props.Where(p => p.Name != nameof(AppSettings.SettingsVersion))) Assert.NotEqual(p.GetValue(defaults), p.GetValue(s));
 

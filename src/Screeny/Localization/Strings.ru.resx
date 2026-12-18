@@ -1459,4 +1459,43 @@ Screeny закроется; запустите его снова и повтор
   <data name="Feedback.DiagLog" xml:space="preserve">
     <value>Последние строки журнала Screeny ({0}), имя пользователя заменено:</value>
   </data>
+  <data name="Settings.QuickCopy" xml:space="preserve">
+    <value>Выделить и сразу скопировать</value>
+  </data>
+  <data name="Settings.QuickCopyNote" xml:space="preserve">
+    <value>Потяните этой кнопкой: область скопируется, как только вы её отпустите, без панели. Клик левой, Mouse 4 или Mouse 5 копирует окно целиком. Если выбрать левую, панель будет открывать правая. Обычный правый клик по-прежнему делает шаг назад.</value>
+  </data>
+  <data name="QuickCopy.Right" xml:space="preserve">
+    <value>Правая кнопка</value>
+  </data>
+  <data name="QuickCopy.Left" xml:space="preserve">
+    <value>Левая кнопка</value>
+  </data>
+  <data name="QuickCopy.Mouse4" xml:space="preserve">
+    <value>Mouse 4 (назад)</value>
+  </data>
+  <data name="QuickCopy.Mouse5" xml:space="preserve">
+    <value>Mouse 5 (вперёд)</value>
+  </data>
+  <data name="QuickCopy.Off" xml:space="preserve">
+    <value>Выключено</value>
+  </data>
+  <data name="Settings.SectionAppearance" xml:space="preserve">
+    <value>ВНЕШНИЙ ВИД</value>
+  </data>
+  <data name="Settings.CompactToolbar" xml:space="preserve">
+    <value>Компактная панель</value>
+  </data>
+  <data name="Settings.CompactToolbarNote" xml:space="preserve">
+    <value>На виду только частые инструменты, остальные под «…». Клавиши всех инструментов работают.</value>
+  </data>
+  <data name="Settings.WindowsAccent" xml:space="preserve">
+    <value>Акцентный цвет как в Windows</value>
+  </data>
+  <data name="Toolbar.Color" xml:space="preserve">
+    <value>Цвет и толщина</value>
+  </data>
+  <data name="Toolbar.More" xml:space="preserve">
+    <value>Все инструменты</value>
+  </data>
 </root>

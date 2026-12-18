@@ -1459,4 +1459,43 @@ Screeny 将关闭。请重新启动并再次更新。</value>
   <data name="Feedback.DiagLog" xml:space="preserve">
     <value>Screeny 日志最后 {0} 行（已替换用户名）：</value>
   </data>
+  <data name="Settings.QuickCopy" xml:space="preserve">
+    <value>选取并立即复制</value>
+  </data>
+  <data name="Settings.QuickCopyNote" xml:space="preserve">
+    <value>用此按键拖动：松开后立即复制所选区域，不显示工具栏。用左键、鼠标 4 或鼠标 5 单击会复制整个窗口。如果选择左键，则由右键打开工具栏。单击右键仍为返回上一步。</value>
+  </data>
+  <data name="QuickCopy.Right" xml:space="preserve">
+    <value>右键</value>
+  </data>
+  <data name="QuickCopy.Left" xml:space="preserve">
+    <value>左键</value>
+  </data>
+  <data name="QuickCopy.Mouse4" xml:space="preserve">
+    <value>鼠标 4（后退）</value>
+  </data>
+  <data name="QuickCopy.Mouse5" xml:space="preserve">
+    <value>鼠标 5（前进）</value>
+  </data>
+  <data name="QuickCopy.Off" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Settings.SectionAppearance" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="Settings.CompactToolbar" xml:space="preserve">
+    <value>紧凑工具栏</value>
+  </data>
+  <data name="Settings.CompactToolbarNote" xml:space="preserve">
+    <value>只显示常用工具，其余工具在“…”中。所有工具快捷键仍然有效。</value>
+  </data>
+  <data name="Settings.WindowsAccent" xml:space="preserve">
+    <value>使用 Windows 主题色</value>
+  </data>
+  <data name="Toolbar.Color" xml:space="preserve">
+    <value>颜色和粗细</value>
+  </data>
+  <data name="Toolbar.More" xml:space="preserve">
+    <value>所有工具</value>
+  </data>
 </root>

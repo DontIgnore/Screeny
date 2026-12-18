@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using Screeny.Editing;
+using Screeny.Themes;
 
 namespace Screeny.Overlay;
 
@@ -12,7 +13,6 @@ namespace Screeny.Overlay;
 /// </summary>
 public sealed class SnapGuideLayer : FrameworkElement
 {
-    private static readonly Brush CoreBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x30, 0x78, 0xF6))); // Brush.Accent
     private static readonly Brush HaloBrush = Freeze(new SolidColorBrush(Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF)));
 
     private IReadOnlyList<SnapGuide> _guides = [];
@@ -41,9 +41,10 @@ public sealed class SnapGuideLayer : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
+        var core = Freeze(new SolidColorBrush(AccentManager.Accent));
         // First borders, then cores: intersecting guides don't cover each other with light.
         foreach (var g in _guides) dc.DrawRectangle(HaloBrush, null, LineRect(g, _pixelSize, halo: true));
-        foreach (var g in _guides) dc.DrawRectangle(CoreBrush, null, LineRect(g, _pixelSize, halo: false));
+        foreach (var g in _guides) dc.DrawRectangle(core, null, LineRect(g, _pixelSize, halo: false));
     }
 
     /// <summary>

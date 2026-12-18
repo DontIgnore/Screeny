@@ -106,7 +106,7 @@ public partial class OverlayWindow
             _editor.RefreshGesture(new Point(Math.Clamp(p.X, r.X, r.Right), Math.Clamp(p.Y, r.Y, r.Bottom)));
             return;
         }
-        if (Mouse.LeftButton != MouseButtonState.Pressed) return;
+        if (!IsPressed(_dragAnchor is null ? MouseButton.Left : _dragButton)) return;
         if (_draggingHandle)
         {
             DragFrameHandle(CurrentMousePixel());

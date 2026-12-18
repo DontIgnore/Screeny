@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using Screeny.Themes;
 
 namespace Screeny.Overlay;
 
@@ -10,11 +11,14 @@ namespace Screeny.Overlay;
 public sealed class DimLayer : FrameworkElement
 {
     private static readonly Brush DimBrush = Freeze(new SolidColorBrush(Color.FromArgb(0x80, 0, 0, 0)));
-    private static readonly Brush HintFill = Freeze(new SolidColorBrush(Color.FromArgb(0x1A, 0x4C, 0x9B, 0xFF)));
-    private static readonly Pen HintPen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x4C, 0x9B, 0xFF)), 2));
+    private static readonly Color Ink = Color.FromRgb(0x29, 0x25, 0x24); // dark with white: visible on any screenshot
     private static readonly Pen BorderPen = Freeze(new Pen(Brushes.White, 1));
-    private static readonly Pen BorderDashPen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x30, 0x78, 0xF6)), 1) { DashStyle = new DashStyle([4, 4], 0) });
-    private static readonly Pen HandlePen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x30, 0x78, 0xF6)), 1));
+    private static readonly Pen BorderDashPen = Freeze(new Pen(new SolidColorBrush(Ink), 1) { DashStyle = new DashStyle([4, 4], 0) });
+    private static readonly Pen HandlePen = Freeze(new Pen(new SolidColorBrush(Ink), 1));
+
+    // Accent may differ between screenshots (Windows accent), and the overlay is new for each one.
+    private readonly Brush _hintFill = Freeze(new SolidColorBrush(Color.FromArgb(0x1A, AccentManager.Hint.R, AccentManager.Hint.G, AccentManager.Hint.B)));
+    private readonly Pen _hintPen = Freeze(new Pen(new SolidColorBrush(AccentManager.Hint), 2));
 
     private PixelRect? _hole, _hint;
     private bool _showHandles;
@@ -45,7 +49,7 @@ public sealed class DimLayer : FrameworkElement
         }
 
         if (_hint is { IsEmpty: false } hint)
-            dc.DrawRectangle(HintFill, HintPen, new Rect(hint.X + 1, hint.Y + 1, Math.Max(0, hint.Width - 2), Math.Max(0, hint.Height - 2)));
+            dc.DrawRectangle(_hintFill, _hintPen, new Rect(hint.X + 1, hint.Y + 1, Math.Max(0, hint.Width - 2), Math.Max(0, hint.Height - 2)));
     }
 
     /// <summary>Dimming by four rectangles around hole (top, bottom, left, right) — without CombinedGeometry.</summary>

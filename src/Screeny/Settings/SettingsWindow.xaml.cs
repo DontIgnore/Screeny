@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using Microsoft.Win32;
 using Screeny.Features;
 using Screeny.Hotkeys;
+using Screeny.Overlay;
 using Screeny.Localization;
 using Screeny.Logging;
 using Screeny.Ocr;
@@ -45,6 +46,9 @@ public partial class SettingsWindow : ChromeWindow
         FolderInput.Text = current.HistoryFolder;
         LimitInput.Text = current.HistoryLimit.ToString();
         CopyInput.IsChecked = current.CopyOnCapture;
+        FillQuickCopy(current.QuickCopyButton);
+        CompactInput.IsChecked = current.CompactToolbar;
+        AccentInput.IsChecked = current.WindowsAccent;
         StartupInput.IsChecked = startupEnabled;
         ExcludePinsInput.IsChecked = current.ExcludePinsFromCapture;
         KeepOriginalsInput.IsChecked = current.KeepOriginals;
@@ -79,10 +83,20 @@ public partial class SettingsWindow : ChromeWindow
     private void OnLanguageChanged()
     {
         LanguagePicker.Relabel(LanguageInput);
+        FillQuickCopy(SelectedQuickCopy);
         ShowCurrentProblems(_report); // hotkey problem texts rebuilt in new language
         _ocrEngine.RefreshLanguage();
         ShowAboutStatus();
     }
+
+    private void FillQuickCopy(QuickCopyButton selected)
+    {
+        QuickCopyInput.Items.Clear();
+        foreach (var button in Enum.GetValues<QuickCopyButton>())
+            QuickCopyInput.Items.Add(new ComboBoxItem { Tag = button, Content = Loc.T($"QuickCopy.{button}"), IsSelected = button == selected });
+    }
+
+    private QuickCopyButton SelectedQuickCopy => QuickCopyInput.SelectedItem is ComboBoxItem { Tag: QuickCopyButton button } ? button : _current.QuickCopyButton;
 
     private HotkeySpec? _fallback;
     private HotkeyReport _report = HotkeyReport.Empty;
@@ -237,6 +251,9 @@ public partial class SettingsWindow : ChromeWindow
             HistoryFolder = folder,
             HistoryLimit = limit,
             CopyOnCapture = CopyInput.IsChecked == true,
+            QuickCopyButton = SelectedQuickCopy,
+            CompactToolbar = CompactInput.IsChecked == true,
+            WindowsAccent = AccentInput.IsChecked == true,
             StartWithWindows = StartupInput.IsChecked == true,
             ExcludePinsFromCapture = ExcludePinsInput.IsChecked == true,
             KeepOriginals = KeepOriginalsInput.IsChecked == true,

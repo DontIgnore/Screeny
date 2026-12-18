@@ -69,7 +69,11 @@
     <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.55"/></Border.Effect>
     <StackPanel Orientation="Horizontal">
       <StackPanel x:Name="ToolPanel" Orientation="Horizontal"/>
-      <Rectangle Style="{StaticResource Separator}"/>
+      <Rectangle x:Name="ToolsSeparator" Style="{StaticResource Separator}"/>
+      <!-- Compact panel: current color; opens palette and thickness next to it -->
+      <ToggleButton x:Name="ColorToggle" Style="{StaticResource IconButton}" ToolTip="{l:Loc Toolbar.Color}" Visibility="Collapsed" Click="OnColorToggle">
+        <Ellipse x:Name="ColorDot" Width="18" Height="18" Stroke="White" StrokeThickness="2"/>
+      </ToggleButton>
       <StackPanel x:Name="ColorPanel" Orientation="Horizontal" VerticalAlignment="Center"/>
       <ToggleButton x:Name="PipetteButton" Style="{StaticResource IconButton}" Content="&#xEF3C;" Margin="2,0,0,0"
                     ToolTip="{l:Loc Toolbar.Pipette}" Click="OnPipette"/>
@@ -80,10 +84,12 @@
           <TextBlock x:Name="ThicknessText" Foreground="{DynamicResource Overlay.Ink70}" FontFamily="{DynamicResource Font.Mono}" FontSize="9" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
         </Grid>
       </Border>
-      <Rectangle Style="{StaticResource Separator}"/>
+      <Rectangle x:Name="ColorsSeparator" Style="{StaticResource Separator}"/>
       <Button x:Name="UndoButton" Style="{StaticResource IconButton}" Content="&#xE7A7;" ToolTip="{l:Loc Toolbar.Undo}" Click="OnUndo"/>
       <Button x:Name="RedoButton" Style="{StaticResource IconButton}" Content="&#xE7A6;" ToolTip="{l:Loc Toolbar.Redo}" Click="OnRedo"/>
       <Rectangle Style="{StaticResource Separator}"/>
+      <!-- Compact panel: the full one and back -->
+      <ToggleButton x:Name="MoreButton" Style="{StaticResource IconButton}" Content="&#xE712;" ToolTip="{l:Loc Toolbar.More}" Visibility="Collapsed" Click="OnMore"/>
       <StackPanel x:Name="ActionPanel" Orientation="Horizontal">
         <ToggleButton x:Name="BeautifyButton" Style="{StaticResource IconButton}" ToolTip="{l:Loc Toolbar.Beautify}" Click="OnBeautify">
           <!-- ✨ vector: emoji glyph in WPF is monochrome and differs across fonts -->
@@ -96,7 +102,7 @@
         <Button x:Name="CancelButton" Style="{StaticResource IconButton}" Content="&#xE711;" Click="OnCancel"/>
         <Button x:Name="CopyButton" Style="{StaticResource AccentButton}" Margin="3,0,0,0" Click="OnCopy">
           <StackPanel Orientation="Horizontal">
-            <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE8C8;" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock x:Name="CopyIcon" FontFamily="{StaticResource IconFont}" Text="&#xE8C8;" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <TextBlock x:Name="CopyLabel" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>

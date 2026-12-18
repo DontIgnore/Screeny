@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using Screeny.Ocr;
+using Screeny.Themes;
 
 namespace Screeny.Overlay;
 
@@ -12,9 +13,9 @@ namespace Screeny.Overlay;
 public sealed class TextLayer : FrameworkElement
 {
     private static readonly Brush Shade = Freeze(new SolidColorBrush(Color.FromArgb(0x4A, 0, 0, 0)));
-    private static readonly Brush SelectFill = Freeze(new SolidColorBrush(Color.FromArgb(0x5C, 0x30, 0x78, 0xF6)));
-    private static readonly Brush MarqueeFill = Freeze(new SolidColorBrush(Color.FromArgb(0x1A, 0x30, 0x78, 0xF6)));
-    private static readonly Color Accent = Color.FromRgb(0x30, 0x78, 0xF6);
+    private readonly Brush _selectFill = AccentFill(0x5C);
+    private readonly Brush _marqueeFill = AccentFill(0x1A);
+    private readonly Color _accent = AccentManager.Accent;
 
     private OcrLayout? _layout;
     private IReadOnlySet<int> _selection = new HashSet<int>();
@@ -24,7 +25,7 @@ public sealed class TextLayer : FrameworkElement
     private Geometry? _shade;           // cache: on thousand-word text boolean operation per mouse move lags
     private IReadOnlyList<Rect> _codes = [];
     private int? _activeCode;
-    private static readonly Brush CodeFill = Freeze(new SolidColorBrush(Color.FromArgb(0x33, 0x30, 0x78, 0xF6)));
+    private readonly Brush _codeFill = AccentFill(0x33);
 
     public TextLayer() => IsHitTestVisible = false;
 
@@ -61,24 +62,27 @@ public sealed class TextLayer : FrameworkElement
         dc.DrawGeometry(Shade, null, _shade);
 
         foreach (var run in _layout.SelectionRuns(_selection))
-            dc.DrawRoundedRectangle(SelectFill, null, new Rect(run.X - pad, run.Y - pad, run.Width + 2 * pad, run.Height + 2 * pad), radius, radius);
+            dc.DrawRoundedRectangle(_selectFill, null, new Rect(run.X - pad, run.Y - pad, run.Width + 2 * pad, run.Height + 2 * pad), radius, radius);
 
         // Codes: 2 DIP border, open in plaque — filled.
         if (_codes.Count > 0)
         {
-            var codePen = new Pen(new SolidColorBrush(Accent), 2 * _dpiScale);
+            var codePen = new Pen(new SolidColorBrush(_accent), 2 * _dpiScale);
             codePen.Freeze();
             for (int i = 0; i < _codes.Count; i++)
-                dc.DrawRoundedRectangle(i == _activeCode ? CodeFill : null, codePen, _codes[i], radius, radius);
+                dc.DrawRoundedRectangle(i == _activeCode ? _codeFill : null, codePen, _codes[i], radius, radius);
         }
 
         if (_marquee is { } m)
         {
-            var dash = new Pen(new SolidColorBrush(Accent), _dpiScale) { DashStyle = new DashStyle([4, 3], 0) };
+            var dash = new Pen(new SolidColorBrush(_accent), _dpiScale) { DashStyle = new DashStyle([4, 3], 0) };
             dash.Freeze();
-            dc.DrawRectangle(MarqueeFill, dash, m);
+            dc.DrawRectangle(_marqueeFill, dash, m);
         }
     }
+
+    private static Brush AccentFill(byte alpha)
+        => Freeze(new SolidColorBrush(Color.FromArgb(alpha, AccentManager.Accent.R, AccentManager.Accent.G, AccentManager.Accent.B)));
 
     private static T Freeze<T>(T f) where T : Freezable { f.Freeze(); return f; }
 }

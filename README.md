@@ -62,6 +62,7 @@ Windows holds PrintScreen and no other shortcut works, Screeny turns on `Ctrl+Al
 | Key | Action |
 |---|---|
 | Click / drag | Select the window under the cursor / select an area |
+| Drag with the right button | Select an area and copy it right away, without the toolbar (in settings: left button, Mouse 4, Mouse 5 or off) |
 | Arrows, `Shift`+arrows | Move / resize the selection by 1 px (with `Ctrl`, by 10 px) |
 | `1`…`9`, `0`, `-`, `=` | Select, rectangle, ellipse, line, arrow, pen, highlighter, text, number badge, pixelate, blur, ruler |
 | Mouse wheel | Line thickness |
@@ -119,6 +120,8 @@ Windows holds PrintScreen and no other shortcut works, Screeny turns on `Ctrl+Al
 - Shapes can have an outline, a fill, or both. Arrows come in four styles. Text can have a rounded background and
   left, center or right alignment.
 - Hover over the active tool's button to see its options. Selected shapes show their options right next to them.
+- The toolbar has a compact mode with the most used tools, and buttons can follow the Windows accent color. Both are in
+  settings.
 - Shapes snap to the edges and centers of other shapes, with thin guides while you drag.
 - A ruler measures distance in screenshot pixels. It is never part of the final picture.
 - Shapes can be selected, moved, recolored and deleted until you close the screenshot. Undo and redo work for
