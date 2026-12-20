@@ -1483,6 +1483,21 @@ Screeny を終了します。もう一度起動して、更新をやり直して
   <data name="Settings.SectionAppearance" xml:space="preserve">
     <value>外観</value>
   </data>
+  <data name="Settings.CompactBlur" xml:space="preserve">
+    <value>モザイクの代わりにぼかしを表示</value>
+  </data>
+  <data name="Settings.SolidOutline" xml:space="preserve">
+    <value>選択範囲を太い白線で囲む</value>
+  </data>
+  <data name="Settings.InterfaceFont" xml:space="preserve">
+    <value>画面のフォント</value>
+  </data>
+  <data name="Settings.DefaultFont" xml:space="preserve">
+    <value>既定</value>
+  </data>
+  <data name="Settings.LetterShortcuts" xml:space="preserve">
+    <value>ツールの英字ショートカット</value>
+  </data>
   <data name="Settings.CompactToolbar" xml:space="preserve">
     <value>コンパクトなツールバー</value>
   </data>

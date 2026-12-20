@@ -121,7 +121,12 @@ public partial class ToolbarControl : UserControl
     /// <summary>Tooltips and labels depending on panel state (text mode, editor, history).</summary>
     private void ApplyTexts()
     {
-        foreach (var t in Tools) _toolButtons[t.Kind].ToolTip = Loc.F("Tool.WithKey", Loc.T(t.NameKey), t.KeyText);
+        for (int i = 0; i < Tools.Length; i++)
+        {
+            var t = Tools[i];
+            var keys = _settings?.LetterShortcuts == true ? $"{t.KeyText} / {_settings.ToolLetters[i]}" : t.KeyText;
+            _toolButtons[t.Kind].ToolTip = Loc.F("Tool.WithKey", Loc.T(t.NameKey), keys);
+        }
         CancelButton.ToolTip = Loc.T(_forEditor ? "Toolbar.Close" : "Toolbar.Cancel");
         CopyLabel.Text = Loc.T(_textMode ? "Toolbar.CopyText" : "Common.Copy");
         OcrButton.ToolTip = Loc.T(_textMode ? "Toolbar.OcrBack" : "Toolbar.Ocr");
@@ -252,7 +257,12 @@ public partial class ToolbarControl : UserControl
         static void Show(UIElement element, bool on) => element.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         bool slim = IsSlim, full = !slim, colors = full || _colorsOpen;
         foreach (var (kind, button) in _toolButtons)
-            Show(button, settings.ToolAllowed(kind) && (full || CompactTools.Contains(kind) || (kind == CurrentTool && kind != ToolKind.Select)));
+        {
+            bool compactTool = settings.CompactBlur && kind is ToolKind.Blur or ToolKind.Pixelate
+                ? kind == ToolKind.Blur : CompactTools.Contains(kind);
+            bool active = kind == CurrentTool && kind != ToolKind.Select;
+            Show(button, settings.ToolAllowed(kind) && (full || compactTool || active));
+        }
         Show(ToolsSeparator, full);
         Show(ColorToggle, slim);
         ColorToggle.IsChecked = _colorsOpen;

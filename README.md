@@ -122,6 +122,9 @@ Windows holds PrintScreen and no other shortcut works, Screeny turns on `Ctrl+Al
 - Hover over the active tool's button to see its options. Selected shapes show their options right next to them.
 - The toolbar has a compact mode with the most used tools, and buttons can follow the Windows accent color. Both are in
   settings.
+- Under **Settings → Appearance**, choose a thick white outline, show Blur on the compact toolbar, or pick an installed font.
+  Enable letter shortcuts to use A for Select, D for Pen and T for Text. Choosing an assigned letter swaps the two shortcuts.
+  Number keys still work.
 - Shapes snap to the edges and centers of other shapes, with thin guides while you drag.
 - A ruler measures distance in screenshot pixels. It is never part of the final picture.
 - Shapes can be selected, moved, recolored and deleted until you close the screenshot. Undo and redo work for

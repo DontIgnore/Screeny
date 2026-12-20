@@ -1483,6 +1483,21 @@ Screeny 将关闭。请重新启动并再次更新。</value>
   <data name="Settings.SectionAppearance" xml:space="preserve">
     <value>外观</value>
   </data>
+  <data name="Settings.CompactBlur" xml:space="preserve">
+    <value>使用模糊代替像素化</value>
+  </data>
+  <data name="Settings.SolidOutline" xml:space="preserve">
+    <value>白色粗实线选框</value>
+  </data>
+  <data name="Settings.InterfaceFont" xml:space="preserve">
+    <value>界面字体</value>
+  </data>
+  <data name="Settings.DefaultFont" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="Settings.LetterShortcuts" xml:space="preserve">
+    <value>工具字母快捷键</value>
+  </data>
   <data name="Settings.CompactToolbar" xml:space="preserve">
     <value>紧凑工具栏</value>
   </data>

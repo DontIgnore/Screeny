@@ -311,13 +311,24 @@ public sealed class AnnotationEditor
                 Document.Move(moving, new Vector(dx, dy));
                 return true;
             default:
-                if (editing && !ctrl && _drawingEnabled && ToolForKey(key) is { } tool && _settings.ToolAllowed(tool)) { SetTool(tool); return true; }
+                if (editing && !ctrl && _drawingEnabled &&
+                    ToolForKey(key, mods == ModifierKeys.None && _settings.LetterShortcuts ? _settings.ToolLetters : null) is { } tool
+                    && _settings.ToolAllowed(tool))
+                {
+                    SetTool(tool);
+                    return true;
+                }
                 return false;
         }
     }
 
-    public static ToolKind? ToolForKey(Key key)
+    public static ToolKind? ToolForKey(Key key, string? letters = null)
     {
+        if (letters != null && key is >= Key.A and <= Key.Z)
+        {
+            int index = letters.IndexOf((char)('A' + (key - Key.A)));
+            if (index >= 0 && index < ToolbarControl.Tools.Length) return ToolbarControl.Tools[index].Kind;
+        }
         if (key is >= Key.NumPad0 and <= Key.NumPad9) key = Key.D0 + (key - Key.NumPad0);
         if (key == Key.Subtract) key = Key.OemMinus;
         if (key == Key.Add) key = Key.OemPlus;

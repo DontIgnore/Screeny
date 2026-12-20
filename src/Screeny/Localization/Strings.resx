@@ -1483,6 +1483,21 @@ Replace it?</value>
   <data name="Settings.SectionAppearance" xml:space="preserve">
     <value>APPEARANCE</value>
   </data>
+  <data name="Settings.CompactBlur" xml:space="preserve">
+    <value>Use Blur instead of Pixelate</value>
+  </data>
+  <data name="Settings.SolidOutline" xml:space="preserve">
+    <value>Thick white selection outline</value>
+  </data>
+  <data name="Settings.InterfaceFont" xml:space="preserve">
+    <value>Interface font</value>
+  </data>
+  <data name="Settings.DefaultFont" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Settings.LetterShortcuts" xml:space="preserve">
+    <value>Letter shortcuts for tools</value>
+  </data>
   <data name="Settings.CompactToolbar" xml:space="preserve">
     <value>Compact toolbar</value>
   </data>

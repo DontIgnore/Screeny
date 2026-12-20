@@ -12,6 +12,8 @@ public sealed class DimLayer : FrameworkElement
 {
     private static readonly Brush DimBrush = Freeze(new SolidColorBrush(Color.FromArgb(0x80, 0, 0, 0)));
     private static readonly Color Ink = Color.FromRgb(0x29, 0x25, 0x24); // dark with white: visible on any screenshot
+    public bool SolidOutline { get; set; }
+    private static readonly Pen SolidPen = Freeze(new Pen(Brushes.White, 3));
     private static readonly Pen BorderPen = Freeze(new Pen(Brushes.White, 1));
     private static readonly Pen BorderDashPen = Freeze(new Pen(new SolidColorBrush(Ink), 1) { DashStyle = new DashStyle([4, 4], 0) });
     private static readonly Pen HandlePen = Freeze(new Pen(new SolidColorBrush(Ink), 1));
@@ -37,10 +39,12 @@ public sealed class DimLayer : FrameworkElement
         if (_hole is { IsEmpty: false } hole)
         {
             DrawDimAround(dc, full, hole.ToRect());
-            // Border on outer edge of selection: half-pixel shift gives crisp 1 px line.
-            var border = new Rect(hole.X - 0.5, hole.Y - 0.5, hole.Width + 1, hole.Height + 1);
-            dc.DrawRectangle(null, BorderPen, border);
-            dc.DrawRectangle(null, BorderDashPen, border);
+            // Keep the entire stroke outside the captured pixels.
+            var pen = SolidOutline ? SolidPen : BorderPen;
+            var border = hole.ToRect();
+            border.Inflate(pen.Thickness / 2, pen.Thickness / 2);
+            dc.DrawRectangle(null, pen, border);
+            if (!SolidOutline) dc.DrawRectangle(null, BorderDashPen, border);
             if (_showHandles) DrawHandles(dc, hole);
         }
         else

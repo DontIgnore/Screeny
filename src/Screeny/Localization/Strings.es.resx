@@ -1483,6 +1483,21 @@ Se eliminarán las capturas ({1}) sin pasar por la Papelera de reciclaje. No se 
   <data name="Settings.SectionAppearance" xml:space="preserve">
     <value>APARIENCIA</value>
   </data>
+  <data name="Settings.CompactBlur" xml:space="preserve">
+    <value>Desenfocar en lugar de pixelar</value>
+  </data>
+  <data name="Settings.SolidOutline" xml:space="preserve">
+    <value>Borde blanco grueso de selección</value>
+  </data>
+  <data name="Settings.InterfaceFont" xml:space="preserve">
+    <value>Fuente de la interfaz</value>
+  </data>
+  <data name="Settings.DefaultFont" xml:space="preserve">
+    <value>Predeterminada</value>
+  </data>
+  <data name="Settings.LetterShortcuts" xml:space="preserve">
+    <value>Atajos de letras para herramientas</value>
+  </data>
   <data name="Settings.CompactToolbar" xml:space="preserve">
     <value>Barra de herramientas compacta</value>
   </data>

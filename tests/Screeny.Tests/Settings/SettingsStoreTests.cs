@@ -50,6 +50,11 @@ public class SettingsStoreTests : IDisposable
             CopyOnCapture = false,
             QuickCopyButton = Screeny.Overlay.QuickCopyButton.Mouse4,
             CompactToolbar = true,
+            CompactBlur = true,
+            SolidOutline = true,
+            InterfaceFont = "Verdana",
+            LetterShortcuts = true,
+            ToolLetters = "RAELWDHTNPFM",
             WindowsAccent = true,
             StartWithWindows = true,
             LastColor = "#00FF00",
@@ -79,7 +84,7 @@ public class SettingsStoreTests : IDisposable
         };
         var defaults = new AppSettings();
         var props = typeof(AppSettings).GetProperties();
-        Assert.Equal(33, props.Length); // new field — add here
+        Assert.Equal(38, props.Length); // new field — add here
         // Each field actually validated; saved file format version always current.
         foreach (var p in props.Where(p => p.Name != nameof(AppSettings.SettingsVersion))) Assert.NotEqual(p.GetValue(defaults), p.GetValue(s));
 
