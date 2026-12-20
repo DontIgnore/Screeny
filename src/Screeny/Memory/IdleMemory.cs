@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Windows.Threading;
 
 namespace Screeny.Memory;
@@ -6,8 +5,8 @@ namespace Screeny.Memory;
 /// <summary>
 /// Returns memory to Windows once the app is idle in the tray: after startup and after a screenshot window closes. The
 /// frozen screen and its native WPF bitmaps and textures are freed only by garbage collection, and an idle app allocates
-/// nothing, so without this they stay for hours. The video driver keeps its own buffers even then, so unused pages are
-/// handed back to Windows as well. Runs after a pause, not on close: repeated screenshots don't pay for it.
+/// nothing, so without this they stay for hours. Let Windows decide when to page out live code and UI resources:
+/// emptying the working set here makes the next capture fault those pages back in.
 /// </summary>
 public sealed class IdleMemory
 {
@@ -70,12 +69,5 @@ public sealed class IdleMemory
         GC.WaitForPendingFinalizers();
         if (_stopped) return;
         GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
-        if (_stopped) return;
-        // Pages still needed come back on first touch. Best effort: on failure memory just stays as it is.
-        EmptyWorkingSet(CurrentProcess);
     }
-
-    private static readonly IntPtr CurrentProcess = new(-1); // pseudo-handle, needs no closing
-
-    [DllImport("psapi.dll")] private static extern bool EmptyWorkingSet(IntPtr process);
 }

@@ -9,7 +9,7 @@
     <RootNamespace>Screeny</RootNamespace>
     <ApplicationIcon>Assets\screeny.ico</ApplicationIcon>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.2.6</Version>
+    <Version>0.2.7</Version>
     <!-- Own Main (Program.cs): VelopackApp.Build().Run() must run before WPF. -->
     <StartupObject>Screeny.Program</StartupObject>
     <Product>Screeny</Product>

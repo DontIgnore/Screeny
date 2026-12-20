@@ -110,6 +110,14 @@
       <CheckBox x:Name="CompactInput" Content="{l:Loc Settings.CompactToolbar}"/>
       <TextBlock Style="{StaticResource Caption}" Margin="28,4,0,0" TextWrapping="Wrap" LineHeight="17"
                  Text="{l:Loc Settings.CompactToolbarNote}"/>
+      <CheckBox x:Name="BlurInput" Margin="28,8,0,0" IsEnabled="{Binding IsChecked, ElementName=CompactInput}"
+                Content="{l:Loc Settings.CompactBlur}"/>
+      <CheckBox x:Name="SolidInput" Margin="0,12,0,0" Content="{l:Loc Settings.SolidOutline}"/>
+      <TextBlock Margin="0,12,0,6" Text="{l:Loc Settings.InterfaceFont}"/>
+      <ComboBox x:Name="FontInput" Width="260" HorizontalAlignment="Left" AutomationProperties.Name="{l:Loc Settings.InterfaceFont}"/>
+      <CheckBox x:Name="LettersInput" Margin="0,12,0,0" Content="{l:Loc Settings.LetterShortcuts}"
+                Checked="OnLettersChanged" Unchecked="OnLettersChanged"/>
+      <WrapPanel x:Name="LetterPanel" Visibility="Collapsed" Margin="0,6,0,0"/>
       <CheckBox x:Name="AccentInput" Margin="0,12,0,0" Content="{l:Loc Settings.WindowsAccent}"/>
 
       <!-- About: version, manual update check (same as tray menu; runs even without checkbox above) and links -->

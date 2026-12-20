@@ -1483,6 +1483,21 @@ Screeny закроется; запустите его снова и повтор
   <data name="Settings.SectionAppearance" xml:space="preserve">
     <value>ВНЕШНИЙ ВИД</value>
   </data>
+  <data name="Settings.CompactBlur" xml:space="preserve">
+    <value>Размытие вместо пикселизации</value>
+  </data>
+  <data name="Settings.SolidOutline" xml:space="preserve">
+    <value>Толстая белая рамка выделения</value>
+  </data>
+  <data name="Settings.InterfaceFont" xml:space="preserve">
+    <value>Шрифт интерфейса</value>
+  </data>
+  <data name="Settings.DefaultFont" xml:space="preserve">
+    <value>По умолчанию</value>
+  </data>
+  <data name="Settings.LetterShortcuts" xml:space="preserve">
+    <value>Буквенные клавиши для инструментов</value>
+  </data>
   <data name="Settings.CompactToolbar" xml:space="preserve">
     <value>Компактная панель</value>
   </data>

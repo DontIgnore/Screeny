@@ -87,6 +87,7 @@ public partial class OverlayWindow : Window
     public OverlayWindow(Screenshot shot, List<WindowInfo> windows, AppSettings settings, OverlayDevOptions? dev = null, IOcrRefiner? refiner = null)
     {
         InitializeComponent();
+        Dim.SolidOutline = settings.SolidOutline;
         _shot = shot; _windows = windows; _settings = settings; _dev = dev; _refiner = refiner;
         _selection = new SelectionModel(shot.PixelBounds);
         _map = new CoordinateMapper(new PixelPoint(shot.VirtualRect.X, shot.VirtualRect.Y), 1.0);

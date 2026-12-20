@@ -338,6 +338,11 @@ public partial class App : Application, INotifyPropertyChanged
         Settings.CopyOnCapture = updated.CopyOnCapture;
         Settings.QuickCopyButton = updated.QuickCopyButton;
         Settings.CompactToolbar = updated.CompactToolbar;
+        Settings.CompactBlur = updated.CompactBlur;
+        Settings.SolidOutline = updated.SolidOutline;
+        Settings.InterfaceFont = updated.InterfaceFont;
+        Settings.LetterShortcuts = updated.LetterShortcuts;
+        Settings.ToolLetters = updated.ToolLetters;
         Settings.WindowsAccent = updated.WindowsAccent;
         AccentManager.Use(this, Settings.WindowsAccent);
         Settings.StartWithWindows = updated.StartWithWindows;
@@ -350,6 +355,7 @@ public partial class App : Application, INotifyPropertyChanged
         Settings.Language = updated.Language;
         ApplyFeatures();
         Loc.Apply(Settings.Language);
+        ApplyLanguageFonts();
         if (offerDeleteOriginals) originalsStore ??= History;
         _historyWindow?.Refresh();
         foreach (var pin in Pins) pin.SetExcludedFromCapture(Settings.ExcludePinsFromCapture);
@@ -432,7 +438,8 @@ public partial class App : Application, INotifyPropertyChanged
     /// UI font with fallback for Japanese/Chinese: Segoe UI has no CJK glyphs, and without explicit font WPF can
     /// take another language's glyphs (Japanese glyphs as Chinese).
     /// </summary>
-    private void ApplyLanguageFonts() => Resources["Font.UI"] = new System.Windows.Media.FontFamily(Loc.UiFontFamily);
+    private void ApplyLanguageFonts() => Resources["Font.UI"] = new System.Windows.Media.FontFamily(
+        string.IsNullOrWhiteSpace(Settings.InterfaceFont) ? Loc.UiFontFamily : $"{Settings.InterfaceFont}, {Loc.UiFontFamily}");
 
     public void Notify(string message)
     {
@@ -487,6 +494,8 @@ public partial class App : Application, INotifyPropertyChanged
         _idleMemory?.Stop(); // the new overlay requests it again on close
         try
         {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            long capturedAt = 0;
             Screenshot shot;
             List<WindowInfo> windows;
             OverlayDevOptions? dev = null;
@@ -499,9 +508,24 @@ public partial class App : Application, INotifyPropertyChanged
             else
             {
                 shot = ScreenCapture.CaptureVirtualScreen();
+                capturedAt = clock.ElapsedMilliseconds;
                 windows = WindowFinder.Snapshot(shot.VirtualRect, exclude: OwnWindowHandles());
             }
+            long enumeratedAt = clock.ElapsedMilliseconds;
             var overlay = new OverlayWindow(shot, windows, Settings, dev, OcrRefiner) { TesseractModels = _tesseractModels };
+            long createdAt = clock.ElapsedMilliseconds;
+            if (!IsDev)
+            {
+                overlay.ContentRendered += (_, _) =>
+                {
+                    if (!clock.IsRunning) return;
+                    clock.Stop();
+                    long total = clock.ElapsedMilliseconds;
+                    if (total >= 500)
+                        Log.Error($"Slow capture ({total} ms): screenshot {capturedAt} ms, windows {enumeratedAt - capturedAt} ms, " +
+                                  $"overlay {createdAt - enumeratedAt} ms, first render {total - createdAt} ms");
+                };
+            }
             overlay.Completed += OnCaptureCompleted;
             overlay.DisplaysChanged += () => Notify(Loc.T("App.DisplaysChanged"));
             overlay.Closed += (_, _) =>

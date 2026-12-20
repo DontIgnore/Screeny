@@ -35,6 +35,16 @@ public sealed class AppSettings
     /// <summary>Mouse button that selects an area and copies it at once, without the panel.</summary>
     public QuickCopyButton QuickCopyButton { get; set; } = QuickCopyButton.Right;
     /// <summary>Short overlay panel: common tools only, the rest behind “…”. The editor window keeps the full one.</summary>
+    public bool CompactBlur { get; set; }
+    public bool SolidOutline { get; set; }
+    public string InterfaceFont { get; set; } = "";
+
+    // In ToolbarControl.Tools order. B and I already toggle beautify and pipette.
+    public const string DefaultToolLetters = "ARELWDHTNPFM";
+    public const string AvailableLetters = "ACDEFGHJKLMNOPQRSTUVWXYZ";
+    public bool LetterShortcuts { get; set; }
+    public string ToolLetters { get; set; } = DefaultToolLetters;
+
     public bool CompactToolbar { get; set; } = false;
     /// <summary>Windows accent color instead of Screeny blue.</summary>
     public bool WindowsAccent { get; set; } = false;
@@ -144,6 +154,11 @@ public sealed class AppSettings
         BeautifyRadius = BeautifyOptions.SnapRadius(BeautifyRadius);
         if (SetupWizardVersion < 0) SetupWizardVersion = 0;
         Language = Loc.NormalizeSetting(Language);
+        if (ToolLetters?.Length != DefaultToolLetters.Length || ToolLetters.Any(c => !AvailableLetters.Contains(c))
+            || ToolLetters.Distinct().Count() != ToolLetters.Length)
+            ToolLetters = DefaultToolLetters;
+        if (InterfaceFont is null || InterfaceFont.Length > 128 || InterfaceFont.IndexOfAny(['#', '/', '\\', ':', ',']) >= 0)
+            InterfaceFont = "";
         InstallId = Guid.TryParse(InstallId, out var installId) ? installId.ToString("D") : null;
         KnownConflicts = (KnownConflicts ?? []).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToList();
         DisabledFeatures = (DisabledFeatures ?? []).Where(id => !string.IsNullOrWhiteSpace(id))

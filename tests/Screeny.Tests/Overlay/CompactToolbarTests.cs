@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Input;
+using Screeny.Editing;
 using System.Windows.Controls.Primitives;
 using Screeny.Overlay;
 using Screeny.Overlay.Tools;
@@ -38,6 +40,41 @@ public class CompactToolbarTests
 
     private static void Click(ToolbarControl t, string name) => Click((ButtonBase)t.FindName(name));
     private static void Click(ButtonBase b) => b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
+    [Theory]
+    [InlineData("AAELWDHTNPFM")]
+    [InlineData("BReLWDHTNPFM")]
+    [InlineData("A")]
+    [InlineData(null)]
+    public void InvalidLettersRestoreDefaults(string? letters)
+    {
+        var settings = new AppSettings { ToolLetters = letters! }.Normalize();
+        Assert.Equal(AppSettings.DefaultToolLetters, settings.ToolLetters);
+    }
+
+    [Fact]
+    public void BlurCanReplacePixelateWithoutRemovingIt() => Sta(() =>
+    {
+        var t = Create(true);
+        t.ApplyFeatures(new AppSettings { CompactToolbar = true, CompactBlur = true });
+        Assert.Contains(ToolKind.Blur, Tools(t));
+        Assert.DoesNotContain(ToolKind.Pixelate, Tools(t));
+        Click(t, "MoreButton");
+        Assert.Equal(ToolbarControl.Tools.Length, Tools(t).Length);
+    });
+
+    [Fact]
+    public void LetterKeysAreOptionalAndKeepNumericBindings()
+    {
+        const string letters = AppSettings.DefaultToolLetters;
+        Assert.Equal(ToolbarControl.Tools.Length, letters.Length);
+        Assert.Null(AnnotationEditor.ToolForKey(Key.A));
+        Assert.Equal(ToolKind.Select, AnnotationEditor.ToolForKey(Key.A, letters));
+        Assert.Equal(ToolKind.Pen, AnnotationEditor.ToolForKey(Key.D, letters));
+        Assert.Equal(ToolKind.Text, AnnotationEditor.ToolForKey(Key.T, letters));
+        Assert.Equal(ToolKind.Rect, AnnotationEditor.ToolForKey(Key.A, "RAELWDHTNPFM"));
+        Assert.Equal(ToolKind.Select, AnnotationEditor.ToolForKey(Key.D1, letters));
+    }
 
     [Fact]
     public void Full_ShowsEverythingAndNoCompactButtons() => Sta(() =>

@@ -24,6 +24,58 @@ public partial class SettingsWindow : ChromeWindow
     public const int MinLimit = 1, MaxLimit = 500;
 
     private readonly Func<AppSettings, SettingsApplyError?> _apply;
+    private readonly List<ComboBox> _letters = new();
+    private bool _swapping;
+
+    private void FillFonts(string current)
+    {
+        var system = new ComboBoxItem();
+        Loc.Bind(system, ContentControl.ContentProperty, "Settings.DefaultFont");
+        FontInput.Items.Add(system);
+        if (current.Length > 0) FontInput.Items.Add(current);
+        FontInput.SelectedIndex = current.Length > 0 ? 1 : 0;
+        FontInput.DropDownOpened += LoadInstalledFonts;
+    }
+
+    private void LoadInstalledFonts(object? sender, EventArgs e)
+    {
+        FontInput.DropDownOpened -= LoadInstalledFonts;
+        foreach (var name in System.Windows.Media.Fonts.SystemFontFamilies.Select(f => f.Source).Distinct().Order())
+            if (!name.StartsWith('@') && name.IndexOfAny(['#', '/', '\\', ':', ',']) < 0 && !FontInput.Items.Contains(name))
+                FontInput.Items.Add(name);
+    }
+
+    private void OnLettersChanged(object sender, RoutedEventArgs e) =>
+        LetterPanel.Visibility = LettersInput.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+
+    private void FillLetters(string current)
+    {
+        foreach (var tool in ToolbarControl.Tools)
+        {
+            var row = new DockPanel { Width = 212, Margin = new Thickness(0, 4, 12, 0) };
+            var box = new ComboBox { Width = 70, ItemsSource = AppSettings.AvailableLetters.ToCharArray(), SelectedItem = current[_letters.Count] };
+            Loc.Bind(box, AutomationProperties.NameProperty, tool.NameKey);
+            box.SelectionChanged += SwapLetters;
+            _letters.Add(box);
+            DockPanel.SetDock(box, Dock.Right);
+            row.Children.Add(box);
+            var label = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            Loc.Bind(label, TextBlock.TextProperty, tool.NameKey);
+            row.Children.Add(label);
+            LetterPanel.Children.Add(row);
+        }
+    }
+
+    private void SwapLetters(object sender, SelectionChangedEventArgs e)
+    {
+        if (_swapping || e.RemovedItems.Count == 0 || e.AddedItems.Count == 0) return;
+        var other = _letters.FirstOrDefault(box => box != sender && Equals(box.SelectedItem, e.AddedItems[0]));
+        if (other == null) return;
+        _swapping = true;
+        try { other.SelectedItem = e.RemovedItems[0]; }
+        finally { _swapping = false; }
+    }
+
     private readonly List<CustomRow> _customRows = new();
 
     /// <summary>Custom combo row: field, X and error under field. Enabled saved as in settings.</summary>
@@ -48,6 +100,11 @@ public partial class SettingsWindow : ChromeWindow
         CopyInput.IsChecked = current.CopyOnCapture;
         FillQuickCopy(current.QuickCopyButton);
         CompactInput.IsChecked = current.CompactToolbar;
+        BlurInput.IsChecked = current.CompactBlur;
+        SolidInput.IsChecked = current.SolidOutline;
+        FillFonts(current.InterfaceFont);
+        FillLetters(current.ToolLetters);
+        LettersInput.IsChecked = current.LetterShortcuts;
         AccentInput.IsChecked = current.WindowsAccent;
         StartupInput.IsChecked = startupEnabled;
         ExcludePinsInput.IsChecked = current.ExcludePinsFromCapture;
@@ -253,6 +310,11 @@ public partial class SettingsWindow : ChromeWindow
             CopyOnCapture = CopyInput.IsChecked == true,
             QuickCopyButton = SelectedQuickCopy,
             CompactToolbar = CompactInput.IsChecked == true,
+            CompactBlur = BlurInput.IsChecked == true,
+            SolidOutline = SolidInput.IsChecked == true,
+            InterfaceFont = FontInput.SelectedItem as string ?? "",
+            LetterShortcuts = LettersInput.IsChecked == true,
+            ToolLetters = new string(_letters.Select(box => (char)box.SelectedItem).ToArray()),
             WindowsAccent = AccentInput.IsChecked == true,
             StartWithWindows = StartupInput.IsChecked == true,
             ExcludePinsFromCapture = ExcludePinsInput.IsChecked == true,
